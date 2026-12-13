@@ -4,6 +4,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// frk release signing (opt-in): only `frk release` sets FRK_RELEASE_SIGNING=1 and
+// the FRK_ANDROID_* values from ~/.config/flutter-release/orbit-guard/android-signing.env.
+// Every other build uses the debug key.
+val frkReleaseSigning = providers.environmentVariable("FRK_RELEASE_SIGNING").orNull == "1"
+fun frkSigningValue(name: String): String =
+    providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("FRK_RELEASE_SIGNING=1 but $name is not set. Release with `frk release`.")
+
 android {
     namespace = "com.repasscloud.orbitguard"
     compileSdk = flutter.compileSdkVersion
@@ -15,7 +23,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.repasscloud.orbitguard"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +36,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (frkReleaseSigning) {
+            create("release") {
+                storeFile = file(frkSigningValue("FRK_ANDROID_KEYSTORE"))
+                storePassword = frkSigningValue("FRK_ANDROID_STORE_PASSWORD")
+                keyAlias = frkSigningValue("FRK_ANDROID_KEY_ALIAS")
+                keyPassword = frkSigningValue("FRK_ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (frkReleaseSigning) "release" else "debug")
         }
     }
 }
