@@ -165,6 +165,7 @@ class _BossBar extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: fraction,
+            heightFactor: 1,
             child: Container(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [Color(0xFFFF5E9A), Color(0xFFFF9BC6)]),

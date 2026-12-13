@@ -72,4 +72,25 @@ void main() {
         find.ancestor(of: find.text('BOSS WAVE'), matching: find.byType(Opacity)).first);
     expect(opacity.opacity, 0);
   });
+
+  testWidgets('boss bar fill has height and tracks boss HP', (tester) async {
+    setUpServices(SaveData());
+    final game = OrbitGame(config: RunConfig.fromLevels(const {}), skins: currentSkins());
+    await tester.pumpWidget(wrap(Scaffold(body: Hud(game: game, onPause: () {}))));
+    game.hud.set(coins: 0, multiplier: 1, wave: 5, hp: 1, energy: 1, bossActive: true, bossHp: 0.5);
+    await tester.pump();
+    final fill = tester.getSize(find.descendant(
+        of: find.byType(FractionallySizedBox), matching: find.byType(Container)).first);
+    final track = tester.getSize(find.ancestor(
+        of: find.byType(FractionallySizedBox), matching: find.byType(Container)).first);
+    expect(fill.height, track.height);
+    expect(fill.width, closeTo(track.width / 2, 0.5));
+  });
+
+  test('HUD model stores energy and boss HP', () {
+    final hud = HudModel();
+    hud.set(coins: 1, multiplier: 1, wave: 1, hp: 1, energy: 0.4, bossActive: true, bossHp: 0.25);
+    expect(hud.energy, closeTo(0.4, 0.02));
+    expect(hud.bossHp, 0.25);
+  });
 }

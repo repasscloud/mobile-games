@@ -60,9 +60,9 @@ class HudModel extends ChangeNotifier {
     this.multiplier = multiplier;
     this.wave = wave;
     this.hp = h;
-    energy = en;
+    this.energy = en;
     this.bossActive = bossActive;
-    bossHp = bh;
+    this.bossHp = bh;
     notifyListeners();
   }
 
@@ -164,10 +164,10 @@ class OrbitGame with Game {
   }
 
   @override
-  void update(double dt) {
-    if (_perf && !demo) _perfTick(dt);
+  void update(double frameDt) {
+    if (_perf && !demo) _perfTick(frameDt);
     if (gamePaused) return;
-    dt = math.min(dt, 0.05);
+    final dt = math.min(frameDt, 0.05);
     time += dt;
     if (demo) {
       _autopilot(dt);

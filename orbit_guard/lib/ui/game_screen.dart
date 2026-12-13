@@ -356,7 +356,7 @@ class _ResultsOverlay extends StatelessWidget {
             ),
             const Padding(
               padding: EdgeInsets.only(top: 6, bottom: 12),
-              child: Text('Watch an ad: revive with full HP (once per run)',
+              child: Text('Revive with full HP (once per run)',
                   textAlign: TextAlign.center, style: TextStyle(color: Palette.textDim, fontSize: 13)),
             ),
           ],
