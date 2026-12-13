@@ -74,7 +74,7 @@ class Sim {
   static const bulletSpeed = 1150.0;
   static const bulletRadius = 7.0;
   static const breatherTime = 3.0;
-  static const maxPerfectBonus = 10;
+  static const maxPerfectBonus = 5;
   static const _step = 1 / 120;
 
   final RunConfig config;
@@ -380,7 +380,7 @@ class Sim {
   }
 
   int coinValue(EnemyType t) {
-    final base = enemyStats[t]!.coins * (1 + 0.1 * (wave - 1));
+    final base = enemyStats[t]!.coins * (1 + 0.06 * (wave - 1));
     return math.max(1, (base * multiplier).round());
   }
 
@@ -399,11 +399,13 @@ class Sim {
       enemy: e.type,
     ));
     if (award && e.type == EnemyType.bigRock && plan != null) {
-      final base = math.atan2(-e.pos.dy, -e.pos.dx);
-      for (final s in const [-1, 1]) {
-        final a = base + s * 0.6;
-        final child = _make(EnemyType.rock, e.pos + polar(e.radius * 0.5, a), plan!, speedJitter: 0);
-        child.vel = polar(child.speed * 1.1, a);
+      // Two rocks, offset sideways, both still heading for the planet.
+      final toCentre = -e.pos / e.distance;
+      final side = Offset(-toCentre.dy, toCentre.dx);
+      for (final s in const [-1.0, 1.0]) {
+        final child = _make(EnemyType.rock, e.pos + side * (e.radius * 0.7 * s), plan!, speedJitter: 0);
+        final dir = -child.pos / child.distance;
+        child.vel = dir * child.speed * 1.1;
         _pending.add(child);
       }
       events.add(SimEvent(SimEventType.split, pos: e.pos));
@@ -438,6 +440,10 @@ class Sim {
           _aimShield(e, dt);
         case EnemyType.boss:
           _updateBoss(e, dt);
+      }
+      if (e.active && (e.pos.dx.abs() > halfW + 400 || e.pos.dy.abs() > halfH + 400)) {
+        e.dead = true; // drifted out of play: never block the wave
+        continue;
       }
       if (e.type != EnemyType.boss && e.active) {
         final hitR = planetRadius + e.radius * 0.6;

@@ -27,10 +27,12 @@ bool isBossWave(int wave) => wave % 5 == 0;
 
 double hpScaleFor(int wave) {
   final w = (wave - 1).toDouble();
-  return 1 + 0.16 * w + 0.012 * w * w;
+  return 1 + 0.16 * w + 0.035 * w * w;
 }
 
-double speedScaleFor(int wave) => math.min(1.6, 1 + 0.025 * (wave - 1));
+/// Waves 1-4 ease in from 78% speed; then speed creeps up to a cap.
+double speedScaleFor(int wave) =>
+    wave <= 4 ? 0.78 + 0.0733 * (wave - 1) : math.min(1.7, 1 + 0.035 * (wave - 4));
 
 double spawnIntervalFor(int wave) => math.max(0.32, 1.55 - 0.07 * (wave - 1));
 

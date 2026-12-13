@@ -377,6 +377,7 @@ class WorldPainter {
       canvas.save();
       canvas.translate(p.dx, p.dy);
       canvas.rotate(a);
+      canvas.scale(1.3);
       paintSatellite(canvas, skin, muzzle);
       canvas.restore();
     }
@@ -745,9 +746,10 @@ class WorldPainter {
     final hit = _textCache[key];
     if (hit != null) return hit;
     if (_textCache.length > 300) _textCache.clear();
-    final b = ParagraphBuilder(ParagraphStyle(textAlign: TextAlign.center, fontSize: size, fontWeight: FontWeight.w800))
+    final b = ParagraphBuilder(ParagraphStyle(textAlign: TextAlign.center, fontSize: size, fontWeight: FontWeight.w800, fontFamily: 'Schibsted Grotesk'))
       ..pushStyle(
         TextStyle(
+          fontFamily: 'Schibsted Grotesk',
           color: color.withValues(alpha: alpha),
           fontSize: size,
           fontWeight: FontWeight.w800,

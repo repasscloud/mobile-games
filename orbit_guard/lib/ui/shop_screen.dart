@@ -84,13 +84,15 @@ class _ShopScreenState extends State<ShopScreen> {
               Expanded(
                 child: LayoutBuilder(builder: (context, c) {
                   final cols = c.maxWidth >= 1100 ? 3 : (c.maxWidth >= 640 ? 2 : 1);
+                  // Grow cards with the system text size so nothing overflows.
+                  final extent = 60 + MediaQuery.textScalerOf(context).scale(56);
                   return GridView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: cols,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      mainAxisExtent: 112,
+                      mainAxisExtent: extent,
                     ),
                     itemCount: upgradeDefs.length,
                     itemBuilder: (context, i) {
@@ -182,7 +184,10 @@ class _UpgradeCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(def.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text(def.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 2),
                   Text(RunConfig.effectText(def.id, level),
                       maxLines: 1,
@@ -219,6 +224,7 @@ class _BuyButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Buy for $cost coins',
+      excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

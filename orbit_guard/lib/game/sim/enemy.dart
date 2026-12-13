@@ -20,11 +20,11 @@ class EnemyStats {
 }
 
 const enemyStats = <EnemyType, EnemyStats>{
-  EnemyType.rock: EnemyStats(radius: 26, hp: 1, speed: 85, planetDamage: 1, coins: 2),
-  EnemyType.bigRock: EnemyStats(radius: 44, hp: 4, speed: 58, planetDamage: 2, coins: 5),
-  EnemyType.saucer: EnemyStats(radius: 28, hp: 2, speed: 60, planetDamage: 1, coins: 4),
+  EnemyType.rock: EnemyStats(radius: 31, hp: 1, speed: 85, planetDamage: 1, coins: 2),
+  EnemyType.bigRock: EnemyStats(radius: 52, hp: 4, speed: 58, planetDamage: 2, coins: 5),
+  EnemyType.saucer: EnemyStats(radius: 31, hp: 2, speed: 60, planetDamage: 1, coins: 4),
   EnemyType.comet: EnemyStats(radius: 20, hp: 1.5, speed: 560, planetDamage: 3, coins: 7),
-  EnemyType.drone: EnemyStats(radius: 30, hp: 3, speed: 66, planetDamage: 2, coins: 7),
+  EnemyType.drone: EnemyStats(radius: 33, hp: 3, speed: 66, planetDamage: 2, coins: 7),
   EnemyType.boss: EnemyStats(radius: 70, hp: 45, speed: 70, planetDamage: 5, coins: 120),
 };
 

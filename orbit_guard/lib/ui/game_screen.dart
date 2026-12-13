@@ -27,13 +27,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   bool _reviving = false;
   bool _newBest = false;
   Timer? _resultsTimer;
-  late bool _showHint;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _showHint = !services.save.data.seenTutorial || services.save.data.runs < 2;
     _newGame();
   }
 
@@ -165,7 +163,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               onPointerCancel: (_) => _game.pressUp(),
               child: GameWidget(key: ObjectKey(_game), game: _game),
             ),
-            if (_overlay != _Overlay.results) Hud(game: _game, onPause: _pause, showHint: _showHint),
+            if (_overlay != _Overlay.results) Hud(game: _game, onPause: _pause),
             if (_overlay == _Overlay.paused)
               _PauseOverlay(onResume: _resume, onRestart: _restart, onQuit: _quit),
             if (_overlay == _Overlay.results)

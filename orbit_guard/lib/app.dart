@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/services.dart';
 import 'main.dart';
-import 'ui/menu_screen.dart';
+import 'ui/intro_screen.dart';
 import 'ui/theme.dart';
 
 class OrbitGuardApp extends StatefulWidget {
@@ -47,7 +47,7 @@ class _OrbitGuardAppState extends State<OrbitGuardApp> with WidgetsBindingObserv
       title: 'Orbit Guard',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: const MenuScreen(),
+      home: const IntroScreen(),
     );
   }
 }

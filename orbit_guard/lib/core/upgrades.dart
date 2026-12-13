@@ -63,7 +63,7 @@ const upgradeDefs = <UpgradeDef>[
     blurb: 'Shots per second',
     maxLevel: 12,
     baseCost: 40,
-    growth: 1.5,
+    growth: 1.62,
     icon: 'rate',
   ),
   UpgradeDef(
@@ -72,7 +72,7 @@ const upgradeDefs = <UpgradeDef>[
     blurb: 'Damage per shot',
     maxLevel: 12,
     baseCost: 50,
-    growth: 1.55,
+    growth: 1.68,
     icon: 'damage',
   ),
   UpgradeDef(
@@ -81,7 +81,7 @@ const upgradeDefs = <UpgradeDef>[
     blurb: 'Reach threats sooner',
     maxLevel: 8,
     baseCost: 40,
-    growth: 1.6,
+    growth: 1.75,
     icon: 'orbit',
   ),
   UpgradeDef(
@@ -90,16 +90,16 @@ const upgradeDefs = <UpgradeDef>[
     blurb: 'Bigger HP ring',
     maxLevel: 10,
     baseCost: 45,
-    growth: 1.5,
+    growth: 1.62,
     icon: 'hp',
   ),
   UpgradeDef(
     id: UpgradeId.coinMult,
     name: 'Coin multiplier',
     blurb: '+0.5x coins per kill',
-    maxLevel: 10,
+    maxLevel: 8,
     baseCost: 100,
-    growth: 1.6,
+    growth: 1.85,
     icon: 'coin',
   ),
   UpgradeDef(
@@ -107,8 +107,8 @@ const upgradeDefs = <UpgradeDef>[
     name: 'Pierce',
     blurb: 'Shots pass through enemies',
     maxLevel: 4,
-    baseCost: 180,
-    growth: 2.1,
+    baseCost: 200,
+    growth: 2.4,
     icon: 'pierce',
   ),
   UpgradeDef(
@@ -117,7 +117,7 @@ const upgradeDefs = <UpgradeDef>[
     blurb: 'Planet heals over time',
     maxLevel: 6,
     baseCost: 150,
-    growth: 1.8,
+    growth: 2.0,
     icon: 'regen',
   ),
   UpgradeDef(
@@ -125,8 +125,8 @@ const upgradeDefs = <UpgradeDef>[
     name: 'Extra satellite',
     blurb: 'Another evenly spaced gun',
     maxLevel: 2,
-    baseCost: 700,
-    growth: 4.0,
+    baseCost: 1000,
+    growth: 5.0,
     icon: 'satellite',
   ),
   UpgradeDef(
@@ -134,8 +134,8 @@ const upgradeDefs = <UpgradeDef>[
     name: 'Shockwave',
     blurb: 'Automatic planet blast',
     maxLevel: 5,
-    baseCost: 400,
-    growth: 1.9,
+    baseCost: 450,
+    growth: 2.1,
     icon: 'shock',
   ),
   UpgradeDef(
@@ -144,7 +144,7 @@ const upgradeDefs = <UpgradeDef>[
     blurb: 'Hold to speed up the orbit',
     maxLevel: 5,
     baseCost: 250,
-    growth: 1.8,
+    growth: 2.0,
     icon: 'boost',
   ),
 ];

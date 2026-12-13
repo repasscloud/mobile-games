@@ -111,8 +111,8 @@ class _SkinsScreenState extends State<SkinsScreen> with SingleTickerProviderStat
                         equipped: equipped,
                         affordable: d.coins >= cost,
                         onTap: () => _select(_tab, id, cost),
-                        preview: CustomPaint(
-                          painter: _PreviewPainter(_painter, _tab, id, _time),
+                        preview: SizedBox.expand(
+                          child: CustomPaint(painter: _PreviewPainter(_painter, _tab, id, _time)),
                         ),
                       );
                     },

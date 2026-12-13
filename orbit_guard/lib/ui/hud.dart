@@ -6,11 +6,10 @@ import 'theme.dart';
 
 /// In-game heads-up display: coins, multiplier, wave, pause, banners, hints.
 class Hud extends StatelessWidget {
-  const Hud({super.key, required this.game, required this.onPause, required this.showHint});
+  const Hud({super.key, required this.game, required this.onPause});
 
   final OrbitGame game;
   final VoidCallback onPause;
-  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
@@ -68,22 +67,13 @@ class Hud extends StatelessWidget {
                   top: MediaQuery.sizeOf(context).height * 0.17,
                   child: IgnorePointer(child: _Banner(key: ValueKey(hud.bannerId), text: hud.banner, sub: hud.subBanner, scale: scale)),
                 ),
-                // Bottom: boost energy and the first-run hint.
+                // Bottom: boost energy.
                 Positioned(
                   left: 16,
                   right: 16,
                   bottom: 18,
                   child: IgnorePointer(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (hud.boostUnlocked) _EnergyBar(value: hud.energy, scale: scale),
-                        if (showHint && hud.taps < 3) ...[
-                          const SizedBox(height: 12),
-                          _HintPill(scale: scale, boost: hud.boostUnlocked),
-                        ],
-                      ],
-                    ),
+                    child: hud.boostUnlocked ? _EnergyBar(value: hud.energy, scale: scale) : const SizedBox.shrink(),
                   ),
                 ),
               ],
@@ -258,25 +248,6 @@ class _EnergyBar extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _HintPill extends StatelessWidget {
-  const _HintPill({required this.scale, required this.boost});
-  final double scale;
-  final bool boost;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 24 * scale, vertical: 14 * scale),
-      decoration: BoxDecoration(color: const Color(0xDD0B0E1E), borderRadius: BorderRadius.circular(40)),
-      child: Text(
-        boost ? 'Tap = reverse orbit · Hold = boost' : 'Tap anywhere = reverse orbit direction',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16 * scale, color: Palette.text, fontWeight: FontWeight.w500),
-      ),
     );
   }
 }

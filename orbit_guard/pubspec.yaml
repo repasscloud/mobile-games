@@ -50,6 +50,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   image: ^4.13.1
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -64,6 +65,22 @@ flutter:
 
   assets:
     - assets/audio/
+    - assets/brand/
+
+  # Schibsted Grotesk: the RePass Cloud brand typeface (SIL OFL, see assets/fonts/OFL.txt).
+  fonts:
+    - family: Schibsted Grotesk
+      fonts:
+        - asset: assets/fonts/SchibstedGrotesk-400.ttf
+          weight: 400
+        - asset: assets/fonts/SchibstedGrotesk-600.ttf
+          weight: 600
+        - asset: assets/fonts/SchibstedGrotesk-700.ttf
+          weight: 700
+        - asset: assets/fonts/SchibstedGrotesk-800.ttf
+          weight: 800
+        - asset: assets/fonts/SchibstedGrotesk-800.ttf
+          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -95,3 +112,22 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Native launch splash: RePass Cloud mark on the brand ink colour.
+# Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#18141F"
+  image: assets/brand/repasscloud-mark-splash.png
+  android_12:
+    color: "#18141F"
+    image: assets/brand/repasscloud-mark-android12.png
+  fullscreen: true
+
+# App icon. Regenerate with: dart run tool/gen_icon.dart && dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/icon.png
+  remove_alpha_ios: true
+  adaptive_icon_background: "#0E1430"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png

@@ -14,6 +14,7 @@ import '../core/skins.dart';
 import '../core/upgrades.dart';
 import 'render/fx.dart';
 import 'render/painter.dart';
+import 'sim/autopilot.dart';
 import 'sim/enemy.dart';
 import 'sim/sim.dart';
 
@@ -88,7 +89,7 @@ class OrbitGame with Game {
   /// Demo mode: silent autopilot that plays behind the main menu.
   final bool demo;
   Sim sim;
-  double _aiTimer = 0;
+  final Autopilot _bot = Autopilot();
   double _demoResetTimer = 0;
   final Skins skins;
   final Fx fx = Fx();
@@ -168,26 +169,7 @@ class OrbitGame with Game {
       }
       return;
     }
-    _aiTimer -= dt;
-    if (sim.holding && _aiTimer < 0.25) sim.pressUp();
-    if (_aiTimer > 0) return;
-    // Head for the closest active enemy.
-    Enemy? target;
-    var best = double.infinity;
-    for (final e in sim.enemies) {
-      if (!e.active) continue;
-      final d = e.distance;
-      if (d < best) {
-        best = d;
-        target = e;
-      }
-    }
-    if (target == null) return;
-    final diff = angleDiff(target.angle, sim.theta);
-    if (diff.abs() > 0.35 && diff.sign != sim.dir) {
-      sim.pressDown();
-      _aiTimer = 0.45;
-    }
+    _bot.update(sim, dt);
   }
 
   void _ambientFx() {

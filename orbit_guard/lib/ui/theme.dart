@@ -20,8 +20,12 @@ class Palette {
   static const purple = Color(0xFFB57CFF);
 }
 
+/// The RePass Cloud brand typeface.
+const brandFont = 'Schibsted Grotesk';
+
 ThemeData buildTheme() {
   final base = ThemeData(
+    fontFamily: brandFont,
     brightness: Brightness.dark,
     useMaterial3: true,
     colorScheme: const ColorScheme.dark(
@@ -40,9 +44,12 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(24))),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Palette.yellow : Palette.textDim),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Palette.yellow : Palette.textDim,
+      ),
       trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? Palette.yellow.withValues(alpha: 0.35) : Palette.panelHi),
+        (s) => s.contains(WidgetState.selected) ? Palette.yellow.withValues(alpha: 0.35) : Palette.panelHi,
+      ),
     ),
   );
 }
@@ -142,15 +149,17 @@ class _GameButtonState extends State<GameButton> {
                   const SizedBox(width: 10),
                 ],
                 Flexible(
-                  child: Text(
-                    widget.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: enabled ? widget.textColor : Palette.textDim,
-                      fontSize: widget.big ? 22 : 17,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: enabled ? widget.textColor : Palette.textDim,
+                        fontSize: widget.big ? 22 : 17,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -251,7 +260,13 @@ class CoinLabel extends StatelessWidget {
 }
 
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.color = Palette.panel, this.borderColor = Palette.stroke});
+  const Panel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.color = Palette.panel,
+    this.borderColor = Palette.stroke,
+  });
   final Widget child;
   final EdgeInsets padding;
   final Color color;
@@ -334,11 +349,17 @@ class SpaceScaffold extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Row(
                     children: [
-                      RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop()),
+                      RoundIconButton(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: 'Back',
+                        onTap: () => Navigator.of(context).maybePop(),
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: Text(title,
-                            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                        child: Text(
+                          title,
+                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 2),
+                        ),
                       ),
                       ?trailing,
                     ],
@@ -355,11 +376,11 @@ class SpaceScaffold extends StatelessWidget {
 }
 
 Route<T> fadeRoute<T>(Widget page) => PageRouteBuilder<T>(
-      pageBuilder: (_, _, _) => page,
-      transitionDuration: const Duration(milliseconds: 260),
-      reverseTransitionDuration: const Duration(milliseconds: 200),
-      transitionsBuilder: (_, a, _, child) => FadeTransition(
-        opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
-        child: child,
-      ),
-    );
+  pageBuilder: (_, _, _) => page,
+  transitionDuration: const Duration(milliseconds: 260),
+  reverseTransitionDuration: const Duration(milliseconds: 200),
+  transitionsBuilder: (_, a, _, child) => FadeTransition(
+    opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
+    child: child,
+  ),
+);
