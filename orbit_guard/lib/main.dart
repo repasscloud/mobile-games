@@ -6,13 +6,14 @@ import 'core/ads.dart';
 import 'core/audio.dart';
 import 'core/save_data.dart';
 import 'core/services.dart';
+import 'core/showcase.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   applyOrientationPolicy();
 
-  final save = await SaveService.load();
+  final save = Showcase.enabled ? SaveService.memory(Showcase.presetSave()) : await SaveService.load();
   final audio = AudioService()
     ..sfxOn = save.data.sfx
     ..musicOn = save.data.music;

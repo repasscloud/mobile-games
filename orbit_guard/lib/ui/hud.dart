@@ -55,6 +55,7 @@ class Hud extends StatelessWidget {
                 ),
                 if (hud.bossActive)
                   Positioned(
+                    key: const ValueKey('bossBar'),
                     left: 0,
                     right: 0,
                     top: 66 * scale,
@@ -82,6 +83,10 @@ class Hud extends StatelessWidget {
 
 /// Portrait: above the orbit. Wide screens: in the free space on the left,
 /// so the banner never covers the planet.
+// Keyed so the banner keeps its state when the boss bar above it in the
+// Stack comes and goes (otherwise the last banner replays when a boss dies).
+const _bannerKey = ValueKey('banner');
+
 Widget _bannerPositioned(BuildContext context, HudModel hud, double scale) {
   final size = MediaQuery.sizeOf(context);
   final banner = IgnorePointer(
@@ -92,9 +97,9 @@ Widget _bannerPositioned(BuildContext context, HudModel hud, double scale) {
   );
   if (size.width > size.height * 1.2) {
     final side = (size.width - size.height * 0.62) / 2;
-    return Positioned(left: 8, width: side - 16, top: size.height * 0.38, child: banner);
+    return Positioned(key: _bannerKey, left: 8, width: side - 16, top: size.height * 0.38, child: banner);
   }
-  return Positioned(left: 8, right: 8, top: size.height * 0.17, child: banner);
+  return Positioned(key: _bannerKey, left: 8, right: 8, top: size.height * 0.17, child: banner);
 }
 
 class _Pill extends StatelessWidget {

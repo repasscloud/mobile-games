@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/audio.dart';
+import '../core/links.dart';
 import '../core/services.dart';
 import '../game/render/painter.dart';
 import '../game/sim/enemy.dart';
@@ -96,9 +98,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 textColor: Palette.red,
                 onTap: _confirmReset,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  _link('Privacy policy', Links.privacy),
+                  _link('Terms of use', Links.terms),
+                  _link('Support', Links.support),
+                ],
+              ),
+              const SizedBox(height: 12),
               const Text(
-                'Orbit Guard 0.1.0\nArt and sound made in code.',
+                'Orbit Guard 0.1.0 · © RePass Cloud Pty Ltd\nArt and sound made in code.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Palette.textDim, height: 1.5),
               ),
@@ -126,6 +137,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
     );
   }
+
+  Widget _link(String label, String url) => TextButton(
+        onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+        child: Text(label, style: const TextStyle(color: Palette.teal, fontWeight: FontWeight.w700)),
+      );
 
   Widget _stat(String label, String value) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),

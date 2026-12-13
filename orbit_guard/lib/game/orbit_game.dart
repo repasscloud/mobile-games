@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/audio.dart';
 import '../core/services.dart';
+import '../core/showcase.dart';
 import '../core/skins.dart';
 import '../core/upgrades.dart';
 import 'render/fx.dart';
@@ -82,6 +83,7 @@ class OrbitGame with Game {
   OrbitGame({required this.config, required this.skins, this.onOverrun, this.demo = false, int? seed})
       : sim = Sim(config: config, seed: seed) {
     hud.boostUnlocked = config.boostUnlocked;
+    if (!demo) sim.wave = Showcase.startWave - 1;
   }
 
   final RunConfig config;
@@ -121,6 +123,9 @@ class OrbitGame with Game {
     _size = Size(size.x, size.y);
     if (size.x <= 0 || size.y <= 0) return;
     _scale = math.min(size.x, size.y) / Sim.worldShortSide;
+    // Behind the menu on a near-square screen (an open foldable), the title
+    // and buttons take the top and bottom, so keep the orbit between them.
+    if (demo && size.x <= size.y * 1.15) _scale = math.min(_scale, size.y / 1600);
     sim.setViewport(size.x / 2 / _scale, size.y / 2 / _scale);
   }
 
@@ -164,7 +169,11 @@ class OrbitGame with Game {
     if (gamePaused) return;
     dt = math.min(dt, 0.05);
     time += dt;
-    if (demo) _autopilot(dt);
+    if (demo) {
+      _autopilot(dt);
+    } else if (Showcase.autoplay) {
+      _bot.update(sim, dt);
+    }
     sim.update(dt);
     fx.update(dt);
     _muzzle = math.max(0, _muzzle - dt * 14);

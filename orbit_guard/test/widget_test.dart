@@ -5,7 +5,9 @@ import 'package:orbit_guard/core/audio.dart';
 import 'package:orbit_guard/core/save_data.dart';
 import 'package:orbit_guard/core/services.dart';
 import 'package:orbit_guard/core/upgrades.dart';
+import 'package:orbit_guard/game/orbit_game.dart';
 import 'package:orbit_guard/ui/game_screen.dart';
+import 'package:orbit_guard/ui/hud.dart';
 import 'package:orbit_guard/ui/menu_screen.dart';
 import 'package:orbit_guard/ui/shop_screen.dart';
 import 'package:orbit_guard/ui/theme.dart';
@@ -51,5 +53,23 @@ void main() {
     await tester.tap(find.text('RESUME'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('PAUSED'), findsNothing);
+  });
+
+  testWidgets('boss banner does not replay when the boss bar disappears', (tester) async {
+    setUpServices(SaveData());
+    final game = OrbitGame(config: RunConfig.fromLevels(const {}), skins: currentSkins());
+    await tester.pumpWidget(wrap(Scaffold(body: Hud(game: game, onPause: () {}))));
+    void setBoss(bool active) => game.hud.set(
+        coins: 0, multiplier: 1, wave: 5, hp: 1, energy: 1, bossActive: active, bossHp: active ? 1 : 0);
+    game.hud.showBanner('BOSS WAVE', 'Wave 5');
+    setBoss(true);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3)); // banner has faded out
+    setBoss(false); // boss destroyed
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final opacity = tester.widget<Opacity>(
+        find.ancestor(of: find.text('BOSS WAVE'), matching: find.byType(Opacity)).first);
+    expect(opacity.opacity, 0);
   });
 }

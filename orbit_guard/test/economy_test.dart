@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_guard/core/save_data.dart';
 import 'package:orbit_guard/core/skins.dart';
 import 'package:orbit_guard/core/upgrades.dart';
+import 'package:orbit_guard/core/showcase.dart';
 
 void main() {
   group('upgrades', () {
@@ -106,5 +107,19 @@ void main() {
       expect(s.data.runs, 2);
       expect(s.data.totalKills, 50);
     });
+  });
+
+  test('capture mode is off in a normal build', () {
+    expect(Showcase.enabled, isFalse);
+    expect(Showcase.autoplay, isFalse);
+    expect(Showcase.startWave, 1);
+  });
+
+  test('capture preset caps levels and equips the chosen planet', () {
+    final d = Showcase.presetSave();
+    for (final u in UpgradeId.values) {
+      expect(d.levels[u], lessThanOrEqualTo(upgradeDef(u).maxLevel));
+    }
+    expect(d.owned.contains('planet:${d.planet}'), isTrue);
   });
 }
