@@ -623,7 +623,7 @@ class WorldPainter {
     final pulse = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(time * 26));
     final dir = -e.pos / e.distance;
     final start = e.pos;
-    final end = dir * (Sim.planetRadius + 10);
+    final end = -dir * (Sim.planetRadius + 10); // near edge of the planet
     final len = (end - start).distance;
     _stroke
       ..color = _warnRed.withValues(alpha: 0.85 * pulse)
