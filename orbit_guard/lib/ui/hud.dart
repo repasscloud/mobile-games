@@ -61,12 +61,7 @@ class Hud extends StatelessWidget {
                     child: IgnorePointer(child: Center(child: _BossBar(fraction: hud.bossHp, scale: scale))),
                   ),
                 // Wave / perfect banners.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: MediaQuery.sizeOf(context).height * 0.17,
-                  child: IgnorePointer(child: _Banner(key: ValueKey(hud.bannerId), text: hud.banner, sub: hud.subBanner, scale: scale)),
-                ),
+                _bannerPositioned(context, hud, scale),
                 // Bottom: boost energy.
                 Positioned(
                   left: 16,
@@ -83,6 +78,23 @@ class Hud extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Portrait: above the orbit. Wide screens: in the free space on the left,
+/// so the banner never covers the planet.
+Widget _bannerPositioned(BuildContext context, HudModel hud, double scale) {
+  final size = MediaQuery.sizeOf(context);
+  final banner = IgnorePointer(
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: _Banner(key: ValueKey(hud.bannerId), text: hud.banner, sub: hud.subBanner, scale: scale),
+    ),
+  );
+  if (size.width > size.height * 1.2) {
+    final side = (size.width - size.height * 0.62) / 2;
+    return Positioned(left: 8, width: side - 16, top: size.height * 0.38, child: banner);
+  }
+  return Positioned(left: 8, right: 8, top: size.height * 0.17, child: banner);
 }
 
 class _Pill extends StatelessWidget {

@@ -118,55 +118,90 @@ class WorldPainter {
 
   // -------------------------------------------------------------- background
 
-  void paintBackground(Canvas canvas, Size size, double time) {
-    if (size != _bgSize) {
+  Image? _bgImage;
+  double _bgDpr = 1;
+
+  /// Draws the space backdrop. The gradients and two star layers are baked
+  /// into one image per screen size (one blit per frame instead of several
+  /// full-screen gradient fills); only the twinkling layer is drawn live.
+  void paintBackground(Canvas canvas, Size size, double time, [double dpr = 1]) {
+    if (size != _bgSize || dpr != _bgDpr || _bgImage == null) {
       _bgSize = size;
+      _bgDpr = dpr;
       _starLayers.clear();
       final r = math.Random(42);
       final area = size.width * size.height;
       for (var l = 0; l < 3; l++) {
         final count = (area / (9000 + l * 7000)).round().clamp(20, 400);
-        _starLayers.add([for (var i = 0; i < count; i++) Offset(r.nextDouble(), r.nextDouble())]);
+        _starLayers.add([
+          for (var i = 0; i < count; i++) Offset(r.nextDouble(), r.nextDouble()),
+        ]);
       }
+      _bgImage?.dispose();
+      final rec = PictureRecorder();
+      final c = Canvas(rec);
+      c.scale(dpr);
+      _paintStaticBackground(c, size);
+      final pic = rec.endRecording();
+      _bgImage = pic.toImageSync((size.width * dpr).ceil(), (size.height * dpr).ceil());
+      pic.dispose();
     }
-    final rect = Offset.zero & size;
-    _fill
-      ..color = _opaque
-      ..shader = Gradient.radial(
-        size.center(Offset.zero),
-        size.longestSide * 0.75,
-        const [Color(0xFF18204A), Color(0xFF0E1430), Color(0xFF080B1C)],
-        const [0, 0.55, 1],
-      );
-    canvas.drawRect(rect, _fill);
-    // Two soft nebula clouds.
-    _fill
-      ..color = _opaque
-      ..shader = Gradient.radial(Offset(size.width * 0.15, size.height * 0.22), size.shortestSide * 0.7, const [
-        Color(0x2A6A3FC0),
-        Color(0x006A3FC0),
-      ]);
-    canvas.drawRect(rect, _fill);
-    _fill
-      ..color = _opaque
-      ..shader = Gradient.radial(Offset(size.width * 0.9, size.height * 0.8), size.shortestSide * 0.8, const [
-        Color(0x222E8FC0),
-        Color(0x002E8FC0),
-      ]);
-    canvas.drawRect(rect, _fill);
-    _fill.shader = null;
+    final img = _bgImage!;
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Offset.zero & size,
+      _bgPaint,
+    );
+    // Live layer: brightest stars, drifting and twinkling.
+    final drift = time * 0.016;
+    final pts = <Offset>[
+      for (final s in _starLayers[2]) Offset(((s.dx + drift) % 1) * size.width, s.dy * size.height),
+    ];
+    final twinkle = 0.55 + 0.45 * math.sin(time * 2.2 + 4);
+    _stroke
+      ..color = Color.fromRGBO(220, 228, 255, 0.75 * twinkle)
+      ..strokeWidth = 3.0;
+    canvas.drawPoints(PointMode.points, pts, _stroke);
+  }
 
-    // Parallax star layers drifting slowly.
-    for (var l = 0; l < _starLayers.length; l++) {
-      final drift = time * (0.004 + l * 0.006);
-      final pts = <Offset>[
-        for (final s in _starLayers[l]) Offset(((s.dx + drift) % 1) * size.width, s.dy * size.height),
-      ];
-      final twinkle = 0.55 + 0.45 * math.sin(time * (0.8 + l * 0.7) + l * 2);
-      _stroke
-        ..color = Color.fromRGBO(220, 228, 255, (0.35 + l * 0.2) * (l == 2 ? twinkle : 1))
+  final _bgPaint = Paint()..filterQuality = FilterQuality.low;
+
+  void _paintStaticBackground(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final p = Paint();
+    p.shader = Gradient.radial(
+      size.center(Offset.zero),
+      size.longestSide * 0.75,
+      const [Color(0xFF18204A), Color(0xFF0E1430), Color(0xFF080B1C)],
+      const [0, 0.55, 1],
+    );
+    canvas.drawRect(rect, p);
+    // Two soft nebula clouds.
+    p.shader = Gradient.radial(
+      Offset(size.width * 0.15, size.height * 0.22),
+      size.shortestSide * 0.7,
+      const [Color(0x2A6A3FC0), Color(0x006A3FC0)],
+    );
+    canvas.drawRect(rect, p);
+    p.shader = Gradient.radial(
+      Offset(size.width * 0.9, size.height * 0.8),
+      size.shortestSide * 0.8,
+      const [Color(0x222E8FC0), Color(0x002E8FC0)],
+    );
+    canvas.drawRect(rect, p);
+    final sp = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (var l = 0; l < 2; l++) {
+      sp
+        ..color = Color.fromRGBO(220, 228, 255, 0.35 + l * 0.2)
         ..strokeWidth = 1.2 + l * 0.9;
-      canvas.drawPoints(PointMode.points, pts, _stroke);
+      canvas.drawPoints(
+        PointMode.points,
+        [for (final s in _starLayers[l]) Offset(s.dx * size.width, s.dy * size.height)],
+        sp,
+      );
     }
   }
 

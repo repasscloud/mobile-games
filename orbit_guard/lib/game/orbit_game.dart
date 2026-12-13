@@ -102,6 +102,10 @@ class OrbitGame with Game {
   double _muzzle = 0;
   double _scale = 1;
   Size _size = Size.zero;
+  double get _dpr {
+    final views = PlatformDispatcher.instance.views;
+    return views.isEmpty ? 1 : views.first.devicePixelRatio;
+  }
 
   void _play(Sfx s, {double pitchJitter = 0, double pitch = 1}) {
     if (!demo) services.audio.play(s, pitchJitter: pitchJitter, pitch: pitch);
@@ -136,8 +140,27 @@ class OrbitGame with Game {
 
   // ---------------------------------------------------------------- loop
 
+  /// Build with --dart-define=OG_PERF=true to log frame timing to the console.
+  static const _perf = bool.fromEnvironment('OG_PERF');
+  int _perfFrames = 0;
+  double _perfTime = 0, _perfWorst = 0;
+
+  void _perfTick(double dt) {
+    _perfFrames++;
+    _perfTime += dt;
+    if (dt > _perfWorst) _perfWorst = dt;
+    if (_perfTime >= 5) {
+      debugPrint('OG_PERF fps=${(_perfFrames / _perfTime).toStringAsFixed(1)} worst=${(_perfWorst * 1000).toStringAsFixed(1)}ms '
+          'enemies=${sim.enemies.length} bullets=${sim.bullets.length} particles=${fx.particles.length}');
+      _perfFrames = 0;
+      _perfTime = 0;
+      _perfWorst = 0;
+    }
+  }
+
   @override
   void update(double dt) {
+    if (_perf && !demo) _perfTick(dt);
     if (gamePaused) return;
     dt = math.min(dt, 0.05);
     time += dt;
@@ -326,7 +349,7 @@ class OrbitGame with Game {
   @override
   void render(Canvas canvas) {
     if (_size.isEmpty) return;
-    painter.paintBackground(canvas, _size, time);
+    painter.paintBackground(canvas, _size, time, _dpr);
     canvas.save();
     canvas.translate(_size.width / 2 + fx.shakeOffset.dx * _scale, _size.height / 2 + fx.shakeOffset.dy * _scale);
     canvas.scale(_scale);
