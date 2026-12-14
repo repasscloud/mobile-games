@@ -7,7 +7,7 @@ and the store file-size limits.
 ## Google Play Console → Main store listing
 
 | Slot | File |
-|---|---|
+| --- | --- |
 | App icon (512×512, 32-bit PNG, < 1 MB) | `google-play/icon-512.png` |
 | Feature graphic (1024×500) | `google-play/feature-graphic-1024x500.png` |
 | Phone screenshots (2–8, 9:16) | `google-play/phone/01…05-*.png` (1080×1920) |
@@ -19,7 +19,7 @@ Upload in number order: gameplay, boss, upgrades, skins, menu.
 ## App Store Connect → App Store → iOS app → previews and screenshots
 
 | Slot | Screenshots | Preview |
-|---|---|---|
+| --- | --- | --- |
 | iPhone 6.9" (1320×2868) | `app-store/iphone-6.9/01…05-*.png` | `store/video/app-preview-iphone.mp4` |
 | iPhone 6.5" (1284×2778) | `app-store/iphone-6.5/01…05-*.png` | the same iPhone preview |
 | iPhone 6.3" (1206×2622) | `app-store/iphone-6.3/01…05-*.png` | the same iPhone preview |
@@ -42,6 +42,30 @@ xcrun devicectl device capture screenshot --device <udid> \
 
 (`xcrun devicectl device info displays --device <udid>` lists the display ids.)
 
+### Creative assets (product page header and search results)
+
+| Slot | File |
+|---|---|
+| Universal asset, stands in for both (5244×2950, PNG) | `app-store/creative/universal-5244x2950.png` |
+| Product page header (3840×1646, PNG) | `app-store/creative/product-page-header-3840x1646.png` |
+| Search results (3840×2560 max, 1920×1280 min) | `app-store/creative/search-results-3840x2560.png` (or `-1920x1280.png`) |
+
+Rendered from the game itself by `tool/render_key_art.dart`: one real moment
+of wave 10, drawn by the game's own painter at full resolution. The planet,
+orbit and satellites sit inside Apple's art safe area for each format, and the
+mothership, saucers, drones and rocks fill the surrounding art. No text, so
+nothing to localise and nothing to clash with the App Store's own overlay.
+Check each one with the Preview tool in App Store Connect before submitting.
+
+To render again (or choose another moment):
+
+```sh
+flutter test tool/render_key_art.dart       # candidates every 3 s -> build/key_art/
+flutter test --dart-define=KEY_ART_AT=30 tool/render_key_art.dart
+cp build/key_art/<header|search|universal>-30.png store/raw/key-art/<header|search|universal>.png
+python3 tool/store_assets.py
+```
+
 ### App previews
 
 `python3 tool/make_videos.py app-preview` builds both from `store/video/footage/`:
@@ -54,7 +78,7 @@ git-ignored like the other videos; rebuild them before uploading.
 ## Social
 
 | Use | File |
-|---|---|
+| --- | --- |
 | X / Twitter post (16:9) | `social/x-post-1600x900.png`, `social/x-post-1200x675.png` |
 | X / Twitter header | `social/x-header-1500x500.png` (title kept right, clear of the profile picture) |
 | Instagram / Facebook feed | `social/square-1080.png`, `social/portrait-1080x1350.png` |
@@ -66,7 +90,7 @@ Post copy: `store/social-posts.md`.
 ## YouTube
 
 | Video | Thumbnail |
-|---|---|
+| --- | --- |
 | Main trailer | `youtube/thumb-main.jpg` |
 | Short: Just one tap? | `youtube/thumb-short-one-tap.jpg` |
 | Short: Beat the mothership | `youtube/thumb-short-boss.jpg` |

@@ -291,6 +291,16 @@ def main():
     icon = Image.open(ROOT / 'assets' / 'icon' / 'icon.png').convert('RGB')
     put(icon.resize((512, 512), Image.LANCZOS), 'google-play/icon-512.png', (512, 512))
     put(icon.resize((1024, 1024), Image.LANCZOS), 'app-store/icon-1024.png', (1024, 1024))
+    # App Store creative assets (iOS 27+): product page header, search
+    # results and the universal asset that can stand in for both. Rendered
+    # from the game by tool/render_key_art.dart (one moment of wave 10, the
+    # planet and orbit inside each of Apple's art safe areas), no text.
+    for name, size in (('header', (3840, 1646)), ('search', (3840, 2560)), ('universal', (5244, 2950))):
+        art = Image.open(RAW / 'key-art' / f'{name}.png').convert('RGB')
+        rel = {'header': 'product-page-header', 'search': 'search-results', 'universal': 'universal'}[name]
+        put(art, f'app-store/creative/{rel}-{size[0]}x{size[1]}.png', size)
+    put(Image.open(RAW / 'key-art' / 'search.png').convert('RGB').resize((1920, 1280), Image.LANCZOS),
+        'app-store/creative/search-results-1920x1280.png', (1920, 1280))
     put(hero((1024, 500), phone['gameplay'], badge='Free · No ads'), 'google-play/feature-graphic-1024x500.png', (1024, 500))
 
     # Social.

@@ -7,7 +7,7 @@ English (US) and English (UK) with the same text.
 ## Shared
 
 | Field | Value |
-|---|---|
+| --- | --- |
 | App name | Orbit Guard |
 | Developer | RePass Cloud Pty Ltd |
 | Bundle / package ID | `com.repasscloud.orbitguard` |
@@ -243,6 +243,9 @@ One planet. One mission. Protect it at all costs.
    - iPhone Duo outer and inner: `iphone-duo-outer/`, `iphone-duo-inner/`
      (optional now, required for builds made with the iOS 27.1 SDK from April 2027)
    - iPad 13": preview `store/video/app-preview-ipad.mp4`, screenshots `ipad-13/`
+   - Creative assets (product page header and search results): the universal
+     asset, or the separate header and search results files, in
+     `app-store/creative/`
    Order: gameplay, boss, upgrades, skins, menu. Set the preview poster frame
    to a moment with the caption on screen.
 7. **App Review:** sign-in not required, review notes (above), contact details.
