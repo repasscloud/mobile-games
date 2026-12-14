@@ -267,7 +267,10 @@ One planet. One mission. Protect it at all costs.
    Action and Casual, content rights (no third-party content), age rating 4+.
 3. **Pricing and Availability:** Free, all territories.
 4. **App Privacy:** privacy policy URL, then Data Not Collected.
-5. **Version 1.0.0 page:** promo text, description, keywords, support URL and
+5. **Version page** (App Store tab → iOS App, left sidebar; it may first say
+   `1.0 Prepare for Submission`): set **Version** to `1.0.0`. It must match
+   the build's version exactly, or the build won't be offered under Build.
+   On the same page: promo text, description, keywords, support URL and
    marketing URL (Shared table), copyright, What's New (not shown for a first
    release).
 6. **Previews and screenshots** (files in `store/images/README.md`):
