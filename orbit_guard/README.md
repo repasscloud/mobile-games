@@ -46,6 +46,8 @@ lib/
     save_data.dart        JSON save (coins, levels, bests, skins, settings)
     audio.dart            flutter_soloud SFX and music
     ads.dart              AdService interface + StubAdService (rewarded "Emergency shield")
+    showcase.dart         compile-time capture mode for store screenshots and trailer footage
+    links.dart            privacy policy, terms and support URLs
     skins.dart, services.dart
   game/
     sim/                  pure-Dart simulation (no Flutter): sim, enemies, waves, autopilot
@@ -57,6 +59,17 @@ tool/
   gen_icon.dart           draws the app icon and splash images -> assets/icon/, assets/brand/
   balance_test.dart       headless 40-run progression report (flutter test tool/balance_test.dart)
   showcase_test.dart      renders every enemy type to build/showcase.png for visual review
+  store_assets.py         store, social, YouTube and website images -> store/images/
+  make_videos.py          trailer + two Shorts with voice-over -> store/video/
+  check_store_text.py     checks listing text against store length limits
+store/
+  listing.md              store listing text and Play Console / App Store Connect answers
+  release-notes.md        "What's new" text for each release
+  social-posts.md         launch post copy for X, Instagram and LinkedIn
+  leaderboard-notes.md    design notes for the future global high-score board
+  images/                 generated images (see images/README.md for upload slots)
+  raw/                    the real screenshots the images are made from
+  video/                  video scripts, captions, YouTube metadata (MP4s are git-ignored)
 ```
 
 All art is drawn in code. All sound is synthesised by `tool/gen_sfx.dart`. Regenerate with:
@@ -77,6 +90,21 @@ dart run tool/gen_icon.dart && dart run flutter_launcher_icons && dart run flutt
 
 After changing numbers, run `flutter test tool/balance_test.dart` to see the effect on a 40-run progression.
 Build with `--dart-define=OG_PERF=true` to log frames per second to the console.
+
+## Store material
+
+Legal pages are shared by every RePass Cloud game:
+https://repasscloud.com/legal/games-privacy/ and https://repasscloud.com/legal/games-terms/
+(source in the `repasscloud.github.io` repo).
+
+```sh
+python3 tool/check_store_text.py     # listing text limits
+python3 tool/store_assets.py         # all images, size-checked
+python3 tool/make_videos.py          # needs store/video/footage/{early,late,ipad}.mp4, see store/video/scripts.md
+```
+
+Capture mode (`lib/core/showcase.dart`) is compiled out unless `--dart-define=OG_SHOWCASE=true`
+is passed. It runs an in-memory upgraded save, with the autopilot playing real runs.
 
 ## Credits
 

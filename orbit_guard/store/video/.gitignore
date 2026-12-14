@@ -1,0 +1,3 @@
+# Large binaries: regenerate with tool/make_videos.py (footage per scripts.md).
+*.mp4
+footage/

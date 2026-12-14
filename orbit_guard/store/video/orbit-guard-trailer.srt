@@ -1,0 +1,35 @@
+1
+00:00:00,600 --> 00:00:06,587
+This is Orbit Guard. A one-tap arcade game where you protect a planet from everything space throws at it.
+
+2
+00:00:07,387 --> 00:00:14,418
+Your satellite orbits the planet and fires on its own. Tap anywhere, and it reverses direction. That's the whole control.
+
+3
+00:00:15,218 --> 00:00:24,606
+Rocks come straight in. Big rocks split. Saucers spiral, comets flash a warning before they strike, and shield drones can only be hit from behind.
+
+4
+00:00:25,406 --> 00:00:32,745
+Every fifth wave, the mothership arrives. It circles the planet and drops saucers. Take it down for a huge payout.
+
+5
+00:00:33,545 --> 00:00:41,562
+Spend your coins on ten upgrades. Fire rate, damage, pierce, extra satellites, an automatic shockwave and more.
+
+6
+00:00:42,362 --> 00:00:46,454
+Clear a wave without taking a hit, and your coin multiplier climbs.
+
+7
+00:00:47,254 --> 00:00:50,480
+Unlock new planets, satellite colours and shots.
+
+8
+00:00:51,280 --> 00:00:57,436
+It plays on phones, tablets and foldables. No ads, no account, and it works offline.
+
+9
+00:00:58,236 --> 00:01:03,415
+Orbit Guard. One tap. Save the planet. Free on Android and iOS.
