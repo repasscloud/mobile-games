@@ -5,7 +5,7 @@ Inputs:
   store/video/footage/early.mp4   1080x1920 screen recording, waves 1-4 (capture mode)
   store/video/footage/late.mp4    1080x1920 recording: shop, skins, waves 9-11 with boss
   store/video/footage/ipad.mp4    iPad simulator recording (tablet segment)
-  store/video/vo/<id>.wav         optional human voice-over; otherwise macOS `say`
+  store/video/vo/<id>.wav         optional human voice-over; otherwise Kokoro (af_heart), else macOS `say`
   assets/audio/music.wav          the game's own music, ducked under the voice
 
 Outputs (store/video/):
@@ -15,9 +15,12 @@ Outputs (store/video/):
   *.srt                     captions for upload
 
 Run from orbit_guard/:  python3 tool/make_videos.py
-Needs ffmpeg (with libx264) and Pillow; voice-over uses macOS `say`.
+Needs ffmpeg (with libx264), rsvg-convert and Pillow. Voice-over uses Kokoro through
+~/Developer/kokoro-blog-reader/.venv (KOKORO_HOME overrides; OG_VOICE / OG_VOICE_SPEED pick
+the voice), falling back to macOS `say`. Badges: assets/brand/badges/ (official artwork).
 """
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -31,7 +34,14 @@ FOOT = VID / 'footage'
 VO_DIR = VID / 'vo'
 WORK = ROOT / 'build' / 'video'
 FONTS = ROOT / 'assets' / 'fonts'
-VOICE = 'Lee (Premium)'
+BADGES = ROOT / 'assets' / 'brand' / 'badges'
+# Voice-over: Kokoro (the AI voice swoovr-marketing uses), run with
+# kokoro-blog-reader's Python; macOS `say` only if that isn't set up.
+KOKORO_HOME = pathlib.Path(os.environ.get('KOKORO_HOME', pathlib.Path.home() / 'Developer' / 'kokoro-blog-reader'))
+KOKORO_PY = KOKORO_HOME / '.venv' / 'bin' / 'python'
+KOKORO_VOICE = os.environ.get('OG_VOICE', 'af_heart')
+KOKORO_SPEED = float(os.environ.get('OG_VOICE_SPEED', '1.0'))
+SAY_VOICE = 'Lee (Premium)'
 FPS = 30
 
 NAVY_TOP = (20, 24, 58)
@@ -59,7 +69,7 @@ TRAILER = [
          vo="Clear a wave without taking a hit, and your coin multiplier climbs."),
     dict(id='main-7', clip=('late', 21.0), heading='Make it yours', lines=['Planets', 'Satellites', 'Shots'], color=PINK,
          vo="Unlock new planets, satellite colours and shots."),
-    dict(id='main-8', clip=('ipad', 2.0), heading='Plays everywhere', lines=['Phones, tablets and foldables', 'No ads · No account', 'Plays offline'], color=TEAL,
+    dict(id='main-8', clip=('ipad', 2.0), heading='Plays everywhere', lines=['Phones, tablets and foldables', 'No ads', 'No account', 'Plays offline'], color=TEAL,
          vo="It plays on phones, tablets and foldables. No ads, no account, and it works offline."),
     dict(id='main-9', clip=None, heading='Free on Android and iOS', lines=['repasscloud.com/products/orbit-guard'], color=YELLOW,
          vo="Orbit Guard. One tap. Save the planet. Free on Android and iOS."),
@@ -121,16 +131,38 @@ def spectrum(img, box):
         d.line([(x, y0), (x, y1)], fill=tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3)) + (255,))
 
 
+def synthesize(script):
+    """Speaks every line without a human recording, with Kokoro, in one model load."""
+    todo = [s for s in script if not (VO_DIR / f"{s['id']}.wav").exists()]
+    if not todo or not KOKORO_PY.exists():
+        return
+    job = WORK / 'kokoro-jobs.json'
+    job.write_text(json.dumps(dict(voice=KOKORO_VOICE, speed=KOKORO_SPEED, pause=0.3, lines=[
+        dict(text=s['vo'], out=str(WORK / f"{s['id']}-kokoro.wav")) for s in todo])))
+    env = dict(os.environ, HF_HOME=os.environ.get('HF_HOME', str(KOKORO_HOME / '.cache' / 'huggingface')))
+    if (pathlib.Path(env['HF_HOME']) / 'hub' / 'models--hexgrad--Kokoro-82M').exists():
+        env.setdefault('HF_HUB_OFFLINE', '1')  # model already cached: don't call out to Hugging Face
+    r = subprocess.run([str(KOKORO_PY), str(ROOT / 'tool' / 'kokoro_tts.py'), str(job)], capture_output=True, text=True, env=env)
+    if r.returncode:
+        raise SystemExit(f'kokoro failed:\n{r.stderr[-3000:]}')
+
+
 def voice(seg):
-    """The segment's voice-over as a 48 kHz stereo WAV; returns (path, seconds)."""
+    """The segment's voice-over as a 48 kHz stereo WAV; returns (path, seconds).
+
+    A human recording in store/video/vo/<id>.wav wins, then Kokoro, then `say`.
+    """
     out = WORK / f"{seg['id']}.wav"
     human = VO_DIR / f"{seg['id']}.wav"
+    kokoro = WORK / f"{seg['id']}-kokoro.wav"
     if human.exists():
-        run(['ffmpeg', '-y', '-v', 'error', '-i', str(human), '-ar', '48000', '-ac', '2', str(out)])
+        src = human
+    elif kokoro.exists() and KOKORO_PY.exists():
+        src = kokoro
     else:
-        aiff = WORK / f"{seg['id']}.aiff"
-        run(['say', '-v', VOICE, '-r', '178', '-o', str(aiff), seg['vo']])
-        run(['ffmpeg', '-y', '-v', 'error', '-i', str(aiff), '-ar', '48000', '-ac', '2', str(out)])
+        src = WORK / f"{seg['id']}.aiff"
+        run(['say', '-v', SAY_VOICE, '-r', '178', '-o', str(src), seg['vo']])
+    run(['ffmpeg', '-y', '-v', 'error', '-i', str(src), '-ar', '48000', '-ac', '2', str(out)])
     return out, duration(out)
 
 
@@ -189,13 +221,41 @@ def trailer_panel(seg, path):
             d.text(((w - d.textlength(s, font=f)) / 2, y), s, font=f, fill=fill)
         center('ORBIT GUARD', font(800, 120), 470, WHITE)
         center('One tap. Save the planet.', font(700, 52), 620, YELLOW)
-        center('Free on Google Play and the App Store · No ads', font(600, 38), 730, WHITE)
-        center('repasscloud.com/products/orbit-guard', font(600, 32), 800, DIM)
+        store_badges(img, w // 2, 712, 84)
+        center('repasscloud.com/products/orbit-guard', font(600, 32), 830, DIM)
         mark = Image.open(ROOT / 'assets' / 'brand' / 'repasscloud-logo-white.png').convert('RGBA')
         mark = mark.resize((300, int(300 * mark.height / mark.width)), Image.LANCZOS)
         img.alpha_composite(mark, ((w - 300) // 2, 930))
     spectrum(img, (0, 0, w, 8))
     img.save(path)
+
+
+def store_badges(img, cx, y, h):
+    """The official Google Play and App Store badges side by side, centred on cx.
+
+    h is the visible badge height. Both are used unmodified, as the badge
+    guidelines require: Google's PNG carries its own clear space (41 px of 250
+    on every side), Apple's SVG has none, so a gap is added between them.
+    """
+    badges = []
+    gp = Image.open(BADGES / 'google-play-badge-en.png').convert('RGBA')
+    gh = round(h * 250 / 168)
+    badges.append((gp.resize((round(gp.width * gh / gp.height), gh), Image.LANCZOS), round(h * 41 / 168)))
+    apple = BADGES / 'app-store-badge.svg'
+    if apple.exists():
+        png = WORK / 'app-store-badge.png'
+        run(['rsvg-convert', '-h', str(h * 4), '-o', str(png), str(apple)])
+        ab = Image.open(png).convert('RGBA')
+        badges.insert(0, (ab.resize((round(ab.width * h / ab.height), h), Image.LANCZOS), 0))
+    else:
+        print(f'warning: {apple.relative_to(ROOT)} missing; end card shows the Google Play badge only')
+    gap = round(h * 0.35)
+    # Visible widths (without Google's built-in clear space) decide the layout.
+    total = sum(b.width - 2 * pad for b, pad in badges) + gap * (len(badges) - 1)
+    x = cx - total // 2
+    for b, pad in badges:
+        img.alpha_composite(b, (x - pad, y - pad))
+        x += b.width - 2 * pad + gap
 
 
 def footage(name):
@@ -274,8 +334,7 @@ def end_card_vertical(path):
         d.text(((w - d.textlength(s, font=f)) / 2, y), s, font=f, fill=fill)
     center('ORBIT GUARD', font(800, 118), 880, WHITE)
     center('One tap. Save the planet.', font(700, 56), 1030, YELLOW)
-    center('Free on Android & iOS', font(700, 52), 1180, WHITE)
-    center('No ads · No account', font(600, 44), 1260, TEAL)
+    store_badges(img, w // 2, 1180, 96)
     logo = Image.open(ROOT / 'assets' / 'brand' / 'repasscloud-logo-white.png').convert('RGBA')
     logo = logo.resize((360, int(360 * logo.height / logo.width)), Image.LANCZOS)
     img.alpha_composite(logo, ((w - 360) // 2, 1560))
@@ -363,6 +422,10 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     offsets = json.loads(OFFSETS_FILE.read_text()) if OFFSETS_FILE.exists() else {}
     which = sys.argv[1:] or ['trailer', 'short-one-tap', 'short-boss']
+    for f in WORK.glob('*-kokoro.wav'):
+        f.unlink()  # never reuse lines spoken with an older script or voice
+    synthesize([s for name, script in (('trailer', TRAILER), ('short-one-tap', SHORT_TAP), ('short-boss', SHORT_BOSS))
+                if name in which for s in script])
     if 'trailer' in which:
         build_trailer(offsets)
     if 'short-one-tap' in which:

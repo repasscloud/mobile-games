@@ -1,8 +1,8 @@
 # YouTube uploads
 
 Upload the matching `.srt` file as English captions for each video. The
-voice-over is generated with macOS `say` (Lee, Australian English). See
-`scripts.md` to swap in a human recording.
+voice-over is generated with Kokoro (voice `af_heart`), the same AI voice the
+Swoovr videos use. See `scripts.md` to change the voice or swap in a human recording.
 
 ## 1. Main trailer: `orbit-guard-trailer.mp4`
 
@@ -27,20 +27,18 @@ More: https://repasscloud.com/products/orbit-guard/
 
 Chapters
 0:00 Orbit Guard
-0:07 One tap to turn
-0:15 Five enemies
-0:25 The mothership
-0:33 Upgrade everything
-0:42 Perfect waves
-0:47 Make it yours
-0:51 Phones, tablets and foldables
-0:58 Free on Android and iOS
+0:08 One tap to turn
+0:18 Five enemies
+0:30 The mothership
+0:40 Upgrades and perfect waves
+0:54 Skins, platforms and download
 
 #OrbitGuard #MobileGame #IndieGame
 ```
 
-Chapter times match the generated voice-over. If you re-record the voice,
-take the new times from `orbit-guard-trailer.srt`.
+Chapter times match the generated voice-over. YouTube needs every chapter to
+be at least 10 seconds, so the short sections are grouped. If you re-record the
+voice, take the new times from `orbit-guard-trailer.srt`.
 
 **Tags:** orbit guard, one tap game, arcade game, mobile game, space game, planet defense, satellite game, indie game, android game, ios game, offline game, no ads game, flutter game
 

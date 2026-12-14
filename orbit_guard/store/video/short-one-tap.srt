@@ -1,19 +1,19 @@
 1
-00:00:00,350 --> 00:00:02,454
+00:00:00,350 --> 00:00:03,850
 One tap. That's all you get.
 
 2
-00:00:02,954 --> 00:00:06,583
+00:00:04,350 --> 00:00:09,075
 Your satellites fire on their own. Tap to reverse your orbit.
 
 3
-00:00:07,083 --> 00:00:11,037
+00:00:09,575 --> 00:00:14,025
 Swing round to meet every rock, saucer and comet before it hits.
 
 4
-00:00:11,537 --> 00:00:13,487
+00:00:14,525 --> 00:00:16,825
 How many waves can you survive?
 
 5
-00:00:13,987 --> 00:00:17,007
+00:00:17,325 --> 00:00:21,425
 Orbit Guard. Free on Android and iOS.

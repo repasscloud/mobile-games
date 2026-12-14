@@ -1,19 +1,19 @@
 1
-00:00:00,350 --> 00:00:02,506
+00:00:00,350 --> 00:00:03,775
 Wave ten. Here it comes.
 
 2
-00:00:03,006 --> 00:00:06,063
+00:00:04,275 --> 00:00:07,725
 The mothership circles your planet and drops saucers.
 
 3
-00:00:06,563 --> 00:00:10,169
+00:00:08,225 --> 00:00:13,400
 Three satellites and an automatic shockwave. Upgrades matter.
 
 4
-00:00:10,669 --> 00:00:13,047
+00:00:13,900 --> 00:00:16,300
 Bring it down, and bank the coins.
 
 5
-00:00:13,547 --> 00:00:16,567
+00:00:16,800 --> 00:00:20,900
 Orbit Guard. Free on Android and iOS.
