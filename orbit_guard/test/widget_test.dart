@@ -95,6 +95,13 @@ void main() {
     expect(hud.bossHp, 0.25);
   });
 
+  test('side insets are made symmetric so content stays centred', () {
+    // Folded iPhone Duo: an 84pt inset on the right edge only.
+    expect(SymmetricInsets.even(const EdgeInsets.fromLTRB(0, 0, 84, 34)), const EdgeInsets.fromLTRB(84, 0, 84, 34));
+    expect(SymmetricInsets.even(const EdgeInsets.fromLTRB(59, 0, 0, 21)), const EdgeInsets.fromLTRB(59, 0, 59, 21));
+    expect(SymmetricInsets.even(const EdgeInsets.fromLTRB(0, 47, 0, 34)), const EdgeInsets.fromLTRB(0, 47, 0, 34));
+  });
+
   test('UI zoom leaves phones alone and enlarges big screens', () {
     expect(UiZoom.factorFor(const Size(411, 731)), 1.0); // phone
     expect(UiZoom.factorFor(const Size(800, 1280)), closeTo(1.11, 0.01)); // 10" Android tablet

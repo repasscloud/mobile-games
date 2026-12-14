@@ -9,6 +9,7 @@ import '../game/orbit_game.dart';
 import 'hud.dart';
 import 'shop_screen.dart';
 import 'theme.dart';
+import 'ui_zoom.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -141,7 +142,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
+    // Centred on the whole screen even with a one-sided inset (folded Duo).
+    return SymmetricInsets(child: PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
@@ -183,7 +185,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

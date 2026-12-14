@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/services.dart';
 import '../game/orbit_game.dart';
 import 'theme.dart';
+import 'ui_zoom.dart';
 
 /// In-game heads-up display: coins, multiplier, wave, pause, banners, hints.
 class Hud extends StatelessWidget {
@@ -16,43 +17,59 @@ class Hud extends StatelessWidget {
     final hud = game.hud;
     final wide = MediaQuery.sizeOf(context).shortestSide >= 600;
     final scale = wide ? 1.25 : 1.0;
-    return SafeArea(
-      child: FoldSafe(
-        child: ListenableBuilder(
-          listenable: hud,
-          builder: (context, _) {
-            final banked = services.save.data.coins;
-            return Stack(
-              children: [
-                // Top bar.
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  top: 8,
-                  child: Row(
-                    children: [
-                      IgnorePointer(
-                        child: _Pill(
-                          scale: scale,
-                          child: CoinLabel(banked + hud.coins, size: 19 * scale),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      IgnorePointer(
-                        child: _MultiplierPill(value: hud.multiplier, scale: scale),
-                      ),
-                      const Spacer(),
-                      IgnorePointer(
-                        child: Text(
-                          hud.wave == 0 ? 'Get ready' : 'Wave ${hud.wave}',
-                          style: TextStyle(fontSize: 20 * scale, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      RoundIconButton(icon: Icons.pause_rounded, tooltip: 'Pause', onTap: onPause, size: 46 * scale),
-                    ],
+    // A camera inset on one side only (folded iPhone Duo): the rest of the
+    // HUD stays centred on the whole screen, but the top bar starts at the
+    // open edge and the pause button drops below the camera.
+    final raw = SymmetricInsets.rawPaddingOf(context);
+    final camRight = raw.right - raw.left > 24;
+    final camLeft = raw.left - raw.right > 24;
+    final oneSided = camRight || camLeft;
+    final cam = camRight ? raw.right : raw.left;
+    final pauseSize = 46 * scale;
+    return Stack(
+      children: [
+        SafeArea(
+          child: FoldSafe(
+            child: ListenableBuilder(
+              listenable: hud,
+              builder: (context, _) {
+                final banked = services.save.data.coins;
+                final stats = <Widget>[
+                  IgnorePointer(
+                    child: _Pill(
+                      scale: scale,
+                      child: CoinLabel(banked + hud.coins, size: 19 * scale),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  IgnorePointer(
+                    child: _MultiplierPill(value: hud.multiplier, scale: scale),
+                  ),
+                ];
+                final wave = IgnorePointer(
+                  child: Text(
+                    hud.wave == 0 ? 'Get ready' : 'Wave ${hud.wave}',
+                    style: TextStyle(fontSize: 20 * scale, fontWeight: FontWeight.w800),
+                  ),
+                );
+                return Stack(
+                  children: [
+                    // Top bar.
+                    if (!oneSided)
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        top: 8,
+                        child: Row(
+                          children: [
+                            ...stats,
+                            const Spacer(),
+                            wave,
+                            const SizedBox(width: 12),
+                            RoundIconButton(icon: Icons.pause_rounded, tooltip: 'Pause', onTap: onPause, size: pauseSize),
+                          ],
+                        ),
+                      ),
                 if (hud.bossActive)
                   Positioned(
                     key: const ValueKey('bossBar'),
@@ -72,11 +89,56 @@ class Hud extends StatelessWidget {
                     child: hud.boostUnlocked ? _EnergyBar(value: hud.energy, scale: scale) : const SizedBox.shrink(),
                   ),
                 ),
-              ],
-            );
-          },
+                  ],
+                );
+              },
+            ),
+          ),
         ),
-      ),
+        if (oneSided) ...[
+          Positioned(
+            left: (camLeft ? cam : raw.left) + 12,
+            right: (camRight ? cam : raw.right) + 12,
+            top: raw.top + 8,
+            child: ListenableBuilder(
+              listenable: hud,
+              builder: (context, _) => Align(
+                alignment: camRight ? Alignment.centerLeft : Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IgnorePointer(
+                        child: _Pill(
+                          scale: scale,
+                          child: CoinLabel(services.save.data.coins + hud.coins, size: 19 * scale),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IgnorePointer(child: _MultiplierPill(value: hud.multiplier, scale: scale)),
+                      const SizedBox(width: 12),
+                      IgnorePointer(
+                        child: Text(
+                          hud.wave == 0 ? 'Get ready' : 'Wave ${hud.wave}',
+                          style: TextStyle(fontSize: 20 * scale, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // In the camera strip, just below the camera.
+          Positioned(
+            top: raw.top + cam + 8,
+            right: camRight ? (cam - pauseSize) / 2 : null,
+            left: camLeft ? (cam - pauseSize) / 2 : null,
+            child: RoundIconButton(icon: Icons.pause_rounded, tooltip: 'Pause', onTap: onPause, size: pauseSize),
+          ),
+        ],
+      ],
     );
   }
 }

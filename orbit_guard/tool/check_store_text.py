@@ -17,6 +17,7 @@ LIMITS = {
     'ios-subtitle': 30,
     'ios-promo': 170,
     'ios-keywords': 100,
+    'ios-description': 4000,
     'appstore-whats-new': 4000,
 }
 

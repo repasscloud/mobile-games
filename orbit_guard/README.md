@@ -33,7 +33,7 @@ The only missing piece is the upload key, which you create yourself:
 ```sh
 frk keys init android     # once: creates ~/.android-keys/orbit-guard/ and its private settings file
 frk doctor                # every line should be ✓
-frk release v0.1.0 android --dry-run
+frk release v1.0.0 android --dry-run
 ```
 
 ## Project layout

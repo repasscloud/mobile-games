@@ -109,7 +109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Orbit Guard 0.1.0 · © RePass Cloud Pty Ltd\nArt and sound made in code.',
+                'Orbit Guard 1.0.0 · © RePass Cloud Pty Ltd\nArt and sound made in code.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Palette.textDim, height: 1.5),
               ),

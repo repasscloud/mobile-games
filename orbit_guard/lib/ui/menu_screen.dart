@@ -10,6 +10,7 @@ import 'settings_screen.dart';
 import 'shop_screen.dart';
 import 'skins_screen.dart';
 import 'theme.dart';
+import 'ui_zoom.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
@@ -55,7 +56,16 @@ class _MenuScreenState extends State<MenuScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final landscape = size.width > size.height * 1.15;
-    return Scaffold(
+    // Real insets (outside SymmetricInsets): with a camera on one side only
+    // (folded iPhone Duo) the settings cog sits in that strip, below the
+    // camera, within easy reach instead of up in the top bar.
+    final raw = MediaQuery.paddingOf(context);
+    final camRight = raw.right - raw.left > 24;
+    final camLeft = raw.left - raw.right > 24;
+    _cogInStrip = camRight || camLeft;
+    final cam = camRight ? raw.right : raw.left;
+    // Centred on the whole screen even with a one-sided inset (folded Duo).
+    return SymmetricInsets(child: Scaffold(
       backgroundColor: Palette.bgDeep,
       body: Stack(
         fit: StackFit.expand,
@@ -82,10 +92,21 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             ),
           ),
+          if (_cogInStrip)
+            Positioned(
+              top: raw.top + cam + 8,
+              right: camRight ? (cam - 48) / 2 : null,
+              left: camLeft ? (cam - 48) / 2 : null,
+              child: _cog(),
+            ),
         ],
       ),
-    );
+    ));
   }
+
+  bool _cogInStrip = false;
+
+  Widget _cog() => RoundIconButton(icon: Icons.settings_rounded, tooltip: 'Settings', onTap: () => _go(const SettingsScreen()));
 
   Widget _topBar() {
     final d = services.save.data;
@@ -99,7 +120,7 @@ class _MenuScreenState extends State<MenuScreen> {
             child: CoinLabel(d.coins),
           ),
           const Spacer(),
-          RoundIconButton(icon: Icons.settings_rounded, tooltip: 'Settings', onTap: () => _go(const SettingsScreen())),
+          if (!_cogInStrip) _cog(),
         ],
       ),
     );
@@ -144,25 +165,32 @@ class _MenuScreenState extends State<MenuScreen> {
         children: [
           GameButton(label: 'PLAY', icon: Icons.play_arrow_rounded, big: true, onTap: () => _go(const GameScreen())),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: GameButton(
-                  label: affordable > 0 ? 'UPGRADES ($affordable)' : 'UPGRADES',
-                  color: Palette.teal,
-                  onTap: () => _go(const ShopScreen()),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: GameButton(
-                  label: 'SKINS',
-                  color: Palette.purple,
-                  onTap: () => _go(const SkinsScreen()),
-                ),
-              ),
-            ],
-          ),
+          LayoutBuilder(builder: (context, c) {
+            final upgrades = GameButton(
+              label: affordable > 0 ? 'UPGRADES ($affordable)' : 'UPGRADES',
+              color: Palette.teal,
+              onTap: () => _go(const ShopScreen()),
+            );
+            final skins = GameButton(
+              label: 'SKINS',
+              color: Palette.purple,
+              onTap: () => _go(const SkinsScreen()),
+            );
+            // Too narrow for both side by side (folded iPhone Duo): stack them.
+            if (c.maxWidth < 300) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [upgrades, const SizedBox(height: 12), skins],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: upgrades),
+                const SizedBox(width: 12),
+                Expanded(child: skins),
+              ],
+            );
+          }),
         ],
       ),
     );

@@ -83,7 +83,10 @@ class _ShopScreenState extends State<ShopScreen> {
             children: [
               Expanded(
                 child: LayoutBuilder(builder: (context, c) {
-                  final cols = c.maxWidth >= 1100 ? 3 : (c.maxWidth >= 640 ? 2 : 1);
+                  // As many columns as fit at 400pt each (icon, the longest
+                  // name and the price button), so names never truncate,
+                  // e.g. on an unfolded iPhone Duo (about 669pt wide).
+                  final cols = ((c.maxWidth - 32 + 12) ~/ (400 + 12)).clamp(1, 3);
                   // Grow cards with the system text size so nothing overflows.
                   final extent = 60 + MediaQuery.textScalerOf(context).scale(56);
                   return GridView.builder(

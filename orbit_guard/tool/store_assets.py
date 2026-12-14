@@ -37,7 +37,10 @@ def font(weight, size):
 
 
 def raw(name):
-    img = Image.open(RAW / f'{name}.jpg').convert('RGB')
+    path = RAW / f'{name}.jpg'
+    if not path.exists():
+        path = RAW / f'{name}.png'  # device captures, e.g. duo/inner-menu
+    img = Image.open(path).convert('RGB')
     if name.startswith('iphone-'):
         # Simulator screenshots include the Dynamic Island cutout; paint it
         # with the background just beside it, as a device screenshot shows.
@@ -253,6 +256,8 @@ def main():
     phone = {k: raw(f'android-phone-{k}') for k in ('menu', 'gameplay', 'boss', 'shop', 'skins')}
     iphone = {k: raw(f'iphone-{k}') for k in ('menu', 'gameplay', 'boss', 'shop', 'skins')}
     ipad = {k: raw(f'ipad-{k}') for k in ('menu', 'gameplay', 'boss', 'shop', 'skins')}
+    duo_outer = {k: raw(f'duo/outer-{k}') for k in ('menu', 'gameplay', 'boss', 'shop', 'skins')}
+    duo_inner = {k: raw(f'duo/inner-{k}') for k in ('menu', 'gameplay', 'boss', 'shop', 'skins')}
 
     captions = [
         ('gameplay', 'One tap to turn', 'Satellites fire on their own. You steer.'),
@@ -275,6 +280,13 @@ def main():
         put(framed(ipad[key], (2048, 2732), head, sub, acc), f'google-play/tablet/{i:02d}-{key}.png', (2048, 2732))
         put(framed(iphone[key], (1320, 2868), head, sub, acc), f'app-store/iphone-6.9/{i:02d}-{key}.png', (1320, 2868))
         put(framed(ipad[key], (2064, 2752), head, sub, acc), f'app-store/ipad-13/{i:02d}-{key}.png', (2064, 2752))
+        # Smaller iPhone classes, so App Store Connect never has to scale.
+        put(framed(iphone[key], (1206, 2622), head, sub, acc), f'app-store/iphone-6.3/{i:02d}-{key}.png', (1206, 2622))
+        put(framed(iphone[key], (1284, 2778), head, sub, acc), f'app-store/iphone-6.5/{i:02d}-{key}.png', (1284, 2778))
+        # iPhone Duo: real captures from the device, folded (outer) and
+        # unfolded (inner), with xcrun devicectl device capture screenshot.
+        put(framed(duo_outer[key], (1398, 2034), head, sub, acc), f'app-store/iphone-duo-outer/{i:02d}-{key}.png', (1398, 2034))
+        put(framed(duo_inner[key], (2007, 2853), head, sub, acc), f'app-store/iphone-duo-inner/{i:02d}-{key}.png', (2007, 2853))
 
     icon = Image.open(ROOT / 'assets' / 'icon' / 'icon.png').convert('RGB')
     put(icon.resize((512, 512), Image.LANCZOS), 'google-play/icon-512.png', (512, 512))

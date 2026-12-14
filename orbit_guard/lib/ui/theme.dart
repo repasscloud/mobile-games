@@ -356,9 +356,16 @@ class SpaceScaffold extends StatelessWidget {
                       ),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: Text(
-                          title,
-                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 2),
+                        // Shrink rather than wrap on narrow screens (a folded
+                        // iPhone Duo leaves about 382pt beside its camera inset).
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 2),
+                          ),
                         ),
                       ),
                       ?trailing,

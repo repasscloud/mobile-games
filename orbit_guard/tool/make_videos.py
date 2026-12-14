@@ -12,6 +12,8 @@ Outputs (store/video/):
   orbit-guard-trailer.mp4   1920x1080, gameplay left, text + voice-over right
   short-one-tap.mp4         1080x1920
   short-boss.mp4            1080x1920
+  app-preview-iphone.mp4    886x1920 App Store preview (all iPhone classes, Duo too)
+  app-preview-ipad.mp4      1200x1600 App Store preview (iPad 13" and 11")
   *.srt                     captions for upload
 
 Run from orbit_guard/:  python3 tool/make_videos.py
@@ -301,16 +303,15 @@ def build_trailer(offsets):
 
 # ----------------------------------------------------------------- shorts
 
-def caption_png(text, path, color=YELLOW):
-    w, h = 1080, 1920
+def caption_png(text, path, color=YELLOW, size=(1080, 1920), y=1330):
+    w, h = size
     img = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     if text:
         d = ImageDraw.Draw(img)
-        f = font(800, 104)
+        f = font(800, 104 if w >= 1080 else 88)
         while d.textlength(text, font=f) > w - 110 and f.size > 40:
             f = font(800, f.size - 4)
         tw = d.textlength(text, font=f)
-        y = 1330
         pad = 34
         box = Image.new('RGBA', (w, h), (0, 0, 0, 0))
         ImageDraw.Draw(box).rounded_rectangle(((w - tw) / 2 - pad, y - 18, (w + tw) / 2 + pad, y + f.size + 34), 30, fill=(8, 9, 26, 205))
@@ -370,6 +371,71 @@ def build_short(name, script, offsets):
                  '-t', f"{s['dur']:.3f}", '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', str(out)])
         parts.append(out)
     return finish(name, parts, segs)
+
+
+# ----------------------------------------------------------------- App Store previews
+# Apple's rules: real gameplay only, 15-30 s, at most 30 fps, works muted
+# (captions, no voice-over), loops cleanly, and no store badges, prices,
+# URLs or other platforms. Music only, so nothing is lost with sound off.
+
+PREVIEW_IPHONE = [  # (id, footage, start, seconds, caption, colour)
+    ('pv-1', 'late', 54.0, 4.0, 'ONE TAP TO TURN', YELLOW),
+    ('pv-2', 'late', 58.0, 4.0, 'SATELLITES FIRE ON THEIR OWN', TEAL),
+    ('pv-3', 'late', 62.0, 4.0, 'STOP EVERY THREAT', YELLOW),
+    ('pv-4', 'late', 98.0, 5.0, 'BEAT THE MOTHERSHIP', PINK),
+    ('pv-5', 'late', 5.0, 4.0, 'UPGRADE EVERYTHING', TEAL),
+    ('pv-6', 'late', 21.0, 3.0, 'MAKE IT YOURS', PINK),
+    ('pv-7', 'late', 110.0, 3.0, 'HOW FAR CAN YOU GO?', YELLOW),
+]
+
+# The iPad recording is one continuous wave, so captions change over it.
+PREVIEW_IPAD = [
+    ('pvi-1', 'ipad', 0.0, 5.0, 'ONE TAP TO TURN', YELLOW),
+    ('pvi-2', 'ipad', 5.0, 5.0, 'SATELLITES FIRE ON THEIR OWN', TEAL),
+    ('pvi-3', 'ipad', 10.0, 6.0, 'STOP EVERY THREAT', YELLOW),
+    ('pvi-4', 'ipad', 16.0, 5.0, 'PROTECT THE PLANET', PINK),
+    ('pvi-5', 'ipad', 21.0, 5.0, 'HOW FAR CAN YOU GO?', YELLOW),
+]
+
+
+def build_app_preview(name, script, size, cap_y, offsets):
+    w, h = size
+    parts, total = [], 0.0
+    for sid, src, start, dur, text, color in script:
+        start = offsets.get(sid, start)
+        cap = WORK / f'{sid}-cap.png'
+        caption_png(text, cap, color, size=size, y=cap_y)
+        # Fit the whole frame (no HUD cut off at the sides) over a blurred,
+        # stretched copy of itself that fills any spare space; caption on top.
+        vf = (f'[0:v]fps={FPS},split[a][b];'
+              f'[a]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=40:2,eq=brightness=-0.08[bg];'
+              f'[b]scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos[fg];'
+              f'[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[f];'
+              f'[1:v]format=rgba[c];[f][c]overlay=0:0,format=yuv420p[v]')
+        out = WORK / f'{sid}.mp4'
+        run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{start:.3f}', '-t', f'{dur:.3f}', '-i', str(footage(src)),
+             '-loop', '1', '-t', f'{dur:.3f}', '-i', str(cap), '-filter_complex', vf, '-map', '[v]',
+             '-t', f'{dur:.3f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', str(out)])
+        parts.append(out)
+        total += dur
+    lst = WORK / f'{name}-parts.txt'
+    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
+    music = ROOT / 'assets' / 'audio' / 'music.wav'
+    final = VID / f'{name}.mp4'
+    # Short fades at both ends, so the loop back to the start is clean.
+    vf = f'fade=in:st=0:d=0.25,fade=out:st={total - 0.4:.3f}:d=0.4,format=yuv420p'
+    af = (f'volume=0.8,aloop=loop=-1:size=2e9,atrim=0:{total:.3f},afade=t=in:d=0.5,'
+          f'afade=t=out:st={total - 1.5:.3f}:d=1.5,aformat=channel_layouts=stereo,aresample=48000,'
+          f'loudnorm=I=-16:TP=-1.5:LRA=11')
+    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-i', str(music),
+         '-vf', vf, '-af', af, '-map', '0:v', '-map', '1:a', '-t', f'{total:.3f}', '-r', str(FPS),
+         '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p',
+         # Constant 11 Mbps: Apple asks for 10-12 Mbps, and calm footage
+         # would otherwise come out far lower.
+         '-b:v', '11M', '-minrate', '11M', '-maxrate', '11M', '-bufsize', '11M', '-x264-params', 'nal-hrd=cbr',
+         '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', str(final)])
+    print(f'{final.relative_to(ROOT)}  {duration(final):.1f}s')
+    return final
 
 
 # ----------------------------------------------------------------- shared
@@ -432,6 +498,10 @@ def main():
         build_short('short-one-tap', SHORT_TAP, offsets)
     if 'short-boss' in which:
         build_short('short-boss', SHORT_BOSS, offsets)
+    # App Store previews: build on request, e.g. make_videos.py app-preview
+    if 'app-preview' in which:
+        build_app_preview('app-preview-iphone', PREVIEW_IPHONE, (886, 1920), 1330, offsets)
+        build_app_preview('app-preview-ipad', PREVIEW_IPAD, (1200, 1600), 1170, offsets)
 
 
 if __name__ == '__main__':

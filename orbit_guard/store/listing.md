@@ -11,7 +11,7 @@ English (US) and English (UK) with the same text.
 | App name | Orbit Guard |
 | Developer | RePass Cloud Pty Ltd |
 | Bundle / package ID | `com.repasscloud.orbitguard` |
-| Category | Games → Arcade (Play); Games, with Arcade and Action as subcategories (App Store) |
+| Category | Games → Arcade (Play); Games, with Action and Casual as subcategories (App Store; Apple has no Arcade games subcategory) |
 | Price | Free. No in-app purchases, no ads |
 | Privacy policy URL | https://repasscloud.com/legal/games-privacy/ |
 | Terms of use / EULA URL | https://repasscloud.com/legal/games-terms/ |
@@ -119,23 +119,89 @@ Orbit Guard
 **Subtitle** (max 30)
 
 <!-- ios-subtitle -->
-One tap. Save the planet.
+One-Tap Space Defence Game
 <!-- /ios-subtitle -->
 
 **Promotional text** (max 170)
 
 <!-- ios-promo -->
-Tap to reverse your orbit and blast the incoming waves. Beat the mothership every fifth wave and upgrade your defences. No ads, no account.
+One planet. One satellite. Endless threats. Reverse your orbit, destroy incoming enemies, unlock powerful upgrades and see how long you can survive!
 <!-- /ios-promo -->
 
-**Keywords** (max 100, comma separated, no spaces needed)
+**Keywords** (max 100, comma separated, no spaces needed). Words in the name
+and subtitle (orbit, guard, one, tap, space, defence, game) are already indexed,
+so they are left out here. en-AU and en-GB use this list. en-US uses the same
+list with `defense` swapped for `defence`, so each storefront also matches the
+other spelling.
 
 <!-- ios-keywords -->
-arcade,space,planet,defense,satellite,one tap,asteroid,shooter,casual,offline,orbit,boss,upgrade
+arcade,shooter,planet,asteroid,survival,offline,alien,satellite,reflex,boss,defense,ufo,galaxy,tap
 <!-- /ios-keywords -->
 
-**Description** (max 4000): use the Google Play full description above.
-Apple renders the ★ characters fine.
+**Description** (max 4000)
+
+<!-- ios-description -->
+Your planet is under attack. How long can you protect it?
+
+Orbit Guard is a fast-paced space arcade game where a single tap can mean the difference between survival and destruction.
+
+Command an orbiting satellite, defend your planet against waves of incoming enemies and build an increasingly powerful planetary defence system. Your satellite fires automatically. Your job is to make sure it's in the right place at the right time.
+
+Simple to learn. Challenging to master.
+
+ONE TAP TO DEFEND
+
+Tap anywhere to reverse your satellite's orbit. Intercept incoming threats, anticipate enemy movements and react before they reach your planet. Every decision counts.
+
+SURVIVE THE INVASION
+
+Face increasingly challenging waves of enemies, each with its own behaviour.
+
+• Asteroids hurtling towards your planet
+• Massive rocks that split into smaller fragments
+• Alien saucers spiralling through your defences
+• High-speed comets with little warning
+• Shielded drones that demand precise positioning
+
+BATTLE THE MOTHERSHIP
+
+Every fifth wave brings a powerful enemy mothership. Defend your planet while it circles overhead and releases reinforcements. Can you survive the encounter?
+
+BUILD YOUR ULTIMATE DEFENCE
+
+Earn coins and invest in permanent upgrades between runs.
+
+• Deploy additional satellites
+• Increase firing speed and damage
+• Unlock piercing projectiles
+• Improve orbital speed
+• Strengthen your planet and regenerate health
+• Unleash devastating shockwaves
+• Unlock an energy-powered orbital boost
+• Increase your coin multiplier
+
+MASTER THE PERFECT WAVE
+
+Complete waves without taking damage to increase your rewards. Build your multiplier, earn more coins and push further with every attempt.
+
+MAKE IT YOUR OWN
+
+Unlock new planets, satellite colours and projectile colours using coins earned through gameplay. Create a defence system that's uniquely yours.
+
+PLAY ANYWHERE
+
+• Simple one-tap controls
+• Fast-paced arcade action
+• Permanent upgrades and progression
+• Challenging boss encounters
+• Unlockable cosmetic customisations
+• Locally saved progress and high scores
+• Offline gameplay
+
+Whether you have a minute to spare or you're determined to beat your personal best, there's always another wave waiting.
+
+One planet. One mission. Protect it at all costs.
+<!-- /ios-description -->
 
 **What's New:** see `store/release-notes.md`.
 
@@ -143,7 +209,7 @@ Apple renders the ★ characters fine.
 
 - **Age rating:** Cartoon or Fantasy Violence: Infrequent/Mild. Everything else
   None. No unrestricted web access (links open Safari outside the app). No
-  user-generated content in 0.1.0. Expected rating: **4+**.
+  user-generated content in 1.0.0. Expected rating: **4+**.
 - **App Privacy ("nutrition label"):** **Data Not Collected.**
   - For leaderboards later: Identifiers → User ID (not linked to identity, not
     used for tracking) and User Content → Gameplay Content / Other (player name,
@@ -156,8 +222,31 @@ Apple renders the ★ characters fine.
 - **Review notes:** "Single-tap arcade game. Tap anywhere during play to
   reverse orbit direction. No account, no network features, no ads. The
   'Emergency Shield' revive on the results screen is free in this version."
-- **Copyright:** © 2026 RePass Cloud Pty Ltd
-- **Category:** Games. Subcategories: Arcade, Action.
+- **Copyright:** `2026 RePass Cloud Pty Ltd` (App Store Connect adds the ©)
+- **Category:** Games. Subcategories: Action, Casual.
+
+### App Store Connect upload checklist (1.0.0)
+
+1. **Build:** `flutter build ipa` (version 1.0.0, build 1, from `pubspec.yaml`
+   `1.0.0+1`), upload with Transporter or Xcode Organizer. Raise the build
+   number (`+2`, `+3` …) for every further upload of 1.0.0.
+2. **App Information:** name `Orbit Guard`, subtitle (above), category Games →
+   Action and Casual, content rights (no third-party content), age rating 4+.
+3. **Pricing and Availability:** Free, all territories.
+4. **App Privacy:** privacy policy URL, then Data Not Collected.
+5. **Version 1.0.0 page:** promo text, description, keywords, support URL and
+   marketing URL (Shared table), copyright, What's New (not shown for a first
+   release).
+6. **Previews and screenshots** (files in `store/images/README.md`):
+   - iPhone 6.9": preview `store/video/app-preview-iphone.mp4`, screenshots `iphone-6.9/`
+   - iPhone 6.5" and 6.3" (if App Store Connect lists them): `iphone-6.5/`, `iphone-6.3/`
+   - iPhone Duo outer and inner: `iphone-duo-outer/`, `iphone-duo-inner/`
+     (optional now, required for builds made with the iOS 27.1 SDK from April 2027)
+   - iPad 13": preview `store/video/app-preview-ipad.mp4`, screenshots `ipad-13/`
+   Order: gameplay, boss, upgrades, skins, menu. Set the preview poster frame
+   to a moment with the caption on screen.
+7. **App Review:** sign-in not required, review notes (above), contact details.
+8. **Build:** select build 1 (1.0.0), answer export compliance, then Add for Review.
 
 ## Screenshot and graphic checklist
 

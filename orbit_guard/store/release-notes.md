@@ -3,7 +3,7 @@
 `CHANGELOG.md` is the source of truth. This file holds the store-ready text
 for each release. `tool/check_store_text.py` checks the length limits.
 
-## 0.1.0 — first release
+## 1.0.0 — first release
 
 ### Google Play "What's new" (en-AU, max 500 characters)
 
@@ -29,7 +29,7 @@ This first release includes five kinds of enemy, a boss every fifth wave, ten up
 
 ### Public release notes (website, social)
 
-Orbit Guard 0.1.0 is our first game. It's a one-tap arcade defence game for
+Orbit Guard 1.0.0 is our first game. It's a one-tap arcade defence game for
 phones, tablets and foldables:
 
 - **One tap.** Satellites orbit your planet and fire outward on their own. Tap

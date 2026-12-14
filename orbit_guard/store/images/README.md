@@ -16,15 +16,40 @@ and the store file-size limits.
 
 Upload in number order: gameplay, boss, upgrades, skins, menu.
 
-## App Store Connect → App Store → iOS app → screenshots
+## App Store Connect → App Store → iOS app → previews and screenshots
 
-| Slot | File |
-|---|---|
-| iPhone 6.9" display (1320×2868) | `app-store/iphone-6.9/01…05-*.png` |
-| iPad 13" display (2064×2752) | `app-store/ipad-13/01…05-*.png` |
-| App icon (1024×1024) | already in the iOS build; copy at `app-store/icon-1024.png` |
+| Slot | Screenshots | Preview |
+|---|---|---|
+| iPhone 6.9" (1320×2868) | `app-store/iphone-6.9/01…05-*.png` | `store/video/app-preview-iphone.mp4` |
+| iPhone 6.5" (1284×2778) | `app-store/iphone-6.5/01…05-*.png` | the same iPhone preview |
+| iPhone 6.3" (1206×2622) | `app-store/iphone-6.3/01…05-*.png` | the same iPhone preview |
+| iPhone Duo, outer screen (1398×2034) | `app-store/iphone-duo-outer/01…05-*.png` | the same iPhone preview |
+| iPhone Duo, inner screen (2007×2853) | `app-store/iphone-duo-inner/01…05-*.png` | the same iPhone preview |
+| iPad 13" (2064×2752) | `app-store/ipad-13/01…05-*.png` | `store/video/app-preview-ipad.mp4` |
+| App icon (1024×1024, no alpha) | already in the iOS build; copy at `app-store/icon-1024.png` | |
 
-App Store Connect scales the 6.9" and 13" sets down for smaller devices.
+Upload in number order: gameplay, boss, upgrades, skins, menu (the first three
+show in search results). App Store Connect scales the largest set down for any
+size left empty, but each size here has its own set so nothing is scaled.
+
+The Duo sets are real captures from the device (`store/raw/duo/`), folded and
+unfolded, taken with:
+
+```sh
+xcrun devicectl device capture screenshot --device <udid> \
+  --display-unique-id <id> --destination store/raw/duo/outer-gameplay.png
+```
+
+(`xcrun devicectl device info displays --device <udid>` lists the display ids.)
+
+### App previews
+
+`python3 tool/make_videos.py app-preview` builds both from `store/video/footage/`:
+886×1920 for every iPhone class (Duo included) and 1200×1600 for iPad, 26–27 s,
+30 fps, H.264 High@4.0 at a constant 11 Mbps, AAC 256 kbps 48 kHz. Real
+gameplay from the first frame, captions so they work muted, music only, no
+badges, prices or URLs, and short fades so the loop is clean. They are
+git-ignored like the other videos; rebuild them before uploading.
 
 ## Social
 
@@ -68,4 +93,5 @@ flutter build ios --simulator --debug <same defines> --dart-define=OG_SCREEN=gam
 xcrun simctl io <device> screenshot store-shot.png
 ```
 
-Save the chosen frames as `store/raw/<android-phone|iphone|ipad>-<menu|gameplay|boss|shop|skins>.jpg`.
+Save the chosen frames as `store/raw/<android-phone|iphone|ipad>-<menu|gameplay|boss|shop|skins>.jpg`,
+and the iPhone Duo device captures as `store/raw/duo/<outer|inner>-<key>.png`.
