@@ -113,6 +113,7 @@ void main() {
     expect(Showcase.enabled, isFalse);
     expect(Showcase.autoplay, isFalse);
     expect(Showcase.startWave, 1);
+    expect(Showcase.startScreen, isEmpty);
   });
 
   test('capture preset caps levels and equips the chosen planet', () {

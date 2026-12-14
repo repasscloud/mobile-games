@@ -11,6 +11,7 @@ import 'package:orbit_guard/ui/hud.dart';
 import 'package:orbit_guard/ui/menu_screen.dart';
 import 'package:orbit_guard/ui/shop_screen.dart';
 import 'package:orbit_guard/ui/theme.dart';
+import 'package:orbit_guard/ui/ui_zoom.dart';
 
 void setUpServices(SaveData data) {
   // Audio is never initialised in tests, so play() is a no-op.
@@ -92,5 +93,24 @@ void main() {
     hud.set(coins: 1, multiplier: 1, wave: 1, hp: 1, energy: 0.4, bossActive: true, bossHp: 0.25);
     expect(hud.energy, closeTo(0.4, 0.02));
     expect(hud.bossHp, 0.25);
+  });
+
+  test('UI zoom leaves phones alone and enlarges big screens', () {
+    expect(UiZoom.factorFor(const Size(411, 731)), 1.0); // phone
+    expect(UiZoom.factorFor(const Size(800, 1280)), closeTo(1.11, 0.01)); // 10" Android tablet
+    expect(UiZoom.factorFor(const Size(1032, 1376)), closeTo(1.43, 0.01)); // 13" iPad
+    expect(UiZoom.factorFor(const Size(1366, 1024)), closeTo(1.42, 0.01)); // landscape uses the short side
+  });
+
+  testWidgets('UI zoom scales MediaQuery size to match', (tester) async {
+    Size? seen;
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(size: Size(1440, 1440)),
+      child: UiZoom(child: Builder(builder: (context) {
+        seen = MediaQuery.sizeOf(context);
+        return const SizedBox();
+      })),
+    ));
+    expect(seen!.width, closeTo(1440 / 1.45, 0.01));
   });
 }

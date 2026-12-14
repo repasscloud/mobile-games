@@ -104,9 +104,15 @@ class OrbitGame with Game {
   double _muzzle = 0;
   double _scale = 1;
   Size _size = Size.zero;
+  /// Physical pixels per game pixel. Measured against the window rather than
+  /// read from devicePixelRatio, because UiZoom lays the game out smaller
+  /// than the window and scales it up.
   double get _dpr {
     final views = PlatformDispatcher.instance.views;
-    return views.isEmpty ? 1 : views.first.devicePixelRatio;
+    if (views.isEmpty) return 1;
+    final v = views.first;
+    if (_size.width <= 0) return v.devicePixelRatio;
+    return math.max(v.devicePixelRatio, v.physicalSize.width / _size.width);
   }
 
   void _play(Sfx s, {double pitchJitter = 0, double pitch = 1}) {

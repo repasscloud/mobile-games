@@ -2,6 +2,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import '../core/services.dart';
+import '../core/showcase.dart';
 import '../core/upgrades.dart';
 import '../game/orbit_game.dart';
 import 'game_screen.dart';
@@ -19,6 +20,24 @@ class MenuScreen extends StatefulWidget {
 
 class _MenuScreenState extends State<MenuScreen> {
   late OrbitGame _demo = _makeDemo();
+  static bool _showcaseOpened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Capture mode only: jump straight to a screen (no taps on iOS simulators).
+    if (Showcase.startScreen.isNotEmpty && !_showcaseOpened) {
+      _showcaseOpened = true;
+      final page = switch (Showcase.startScreen) {
+        'game' => const GameScreen(),
+        'shop' => const ShopScreen(),
+        'skins' => const SkinsScreen(),
+        'settings' => const SettingsScreen(),
+        _ => null,
+      };
+      if (page != null) WidgetsBinding.instance.addPostFrameCallback((_) => _go(page));
+    }
+  }
 
   OrbitGame _makeDemo() => OrbitGame(
         config: RunConfig.fromLevels(const {UpgradeId.fireRate: 4, UpgradeId.satellites: 1, UpgradeId.planetHp: 4}),

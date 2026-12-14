@@ -4,6 +4,7 @@ import 'core/services.dart';
 import 'main.dart';
 import 'ui/intro_screen.dart';
 import 'ui/theme.dart';
+import 'ui/ui_zoom.dart';
 
 class OrbitGuardApp extends StatefulWidget {
   const OrbitGuardApp({super.key});
@@ -47,6 +48,7 @@ class _OrbitGuardAppState extends State<OrbitGuardApp> with WidgetsBindingObserv
       title: 'Orbit Guard',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      builder: (context, child) => UiZoom(child: child!),
       home: const IntroScreen(),
     );
   }

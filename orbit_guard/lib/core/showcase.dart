@@ -13,6 +13,7 @@ import 'upgrades.dart';
 ///     --dart-define=OG_WAVE=4           # first wave of each run
 ///     --dart-define=OG_COINS=18450
 ///     --dart-define=OG_SKINS=ember      # equipped planet skin
+///     --dart-define=OG_SCREEN=game      # open game/shop/skins/settings
 class Showcase {
   static const enabled = bool.fromEnvironment('OG_SHOWCASE');
   static const autoplay = enabled && bool.fromEnvironment('OG_AUTOPLAY');
@@ -23,6 +24,9 @@ class Showcase {
   static const coins = int.fromEnvironment('OG_COINS', defaultValue: 0);
   static const planet = String.fromEnvironment('OG_SKINS');
   static const bestWave = int.fromEnvironment('OG_BEST', defaultValue: 0);
+
+  /// Opens this screen once after the intro: game, shop, skins or settings.
+  static const startScreen = enabled ? String.fromEnvironment('OG_SCREEN') : '';
 
   /// The save the capture build runs with: kept in memory only, so a capture
   /// session never touches a real player's progress.
