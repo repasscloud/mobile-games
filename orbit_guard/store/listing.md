@@ -20,6 +20,39 @@ English (US) and English (UK) with the same text.
 | Support email | hello@repasscloud.com |
 | Contact website | https://repasscloud.com |
 
+## Version numbers (first release)
+
+Both stores read them from `pubspec.yaml`: `version: 1.0.0+1`, which is
+`<version>+<build>`. Flutter writes them into each build; never type them into
+Xcode or Gradle by hand.
+
+| | Shown to players | Internal build number |
+| --- | --- | --- |
+| **App Store (iOS)** | Version `1.0.0` (`CFBundleShortVersionString`): type this into the version field in App Store Connect | Build `1` (`CFBundleVersion`): comes with the upload; you pick it under Build |
+| **Google Play (Android)** | Version name `1.0.0` | Version code `1` |
+| **Play Console release name** | `1.0.0 (1)` (Play suggests this from the bundle) | |
+
+Rules when you upload again:
+
+- **Same version, new build** (a rejected or fixed upload before release):
+  raise only the build, e.g. `1.0.0+2`. App Store Connect refuses a build
+  number it has already had for that version.
+- **Google Play version code** must go up with every upload to any track
+  (internal, closed, open or production), and a used code can never be
+  reused, even if that release was discarded. So `+1` works only if no bundle
+  has been uploaded to this app in Play Console before. If one has, use the
+  next number.
+- **Next release:** raise the version and keep the build climbing, e.g.
+  `1.0.1+2` for a fix or `1.1.0+2` for new features. Using one build counter
+  for both stores keeps them in step.
+
+Build commands:
+
+```sh
+flutter build ipa              # iOS: build/ios/ipa/*.ipa, upload with Transporter
+flutter build appbundle        # Android: build/app/outputs/bundle/release/app-release.aab
+```
+
 ## Google Play
 
 **App name** (max 30)
