@@ -53,6 +53,18 @@ flutter build ipa              # iOS: build/ios/ipa/*.ipa, upload with Transport
 flutter build appbundle        # Android: build/app/outputs/bundle/release/app-release.aab
 ```
 
+If `flutter build ipa` fails with `exportArchive Copy failed`, Homebrew's
+rsync is first on PATH (Xcode's export can't use it). Build with it left out:
+
+```sh
+env PATH="$(dirname "$(which flutter)"):/usr/bin:/bin:/usr/sbin:/sbin" flutter build ipa
+```
+
+Upload `build/ios/ipa/orbit_guard.ipa` with the Transporter app (drag in,
+Deliver), or open `build/ios/archive/Runner.xcarchive` in Xcode → Distribute
+App → App Store Connect. `ITSAppUsesNonExemptEncryption = NO` is in
+Info.plist, so there is no export compliance question per build.
+
 ## Google Play
 
 **App name** (max 30)
