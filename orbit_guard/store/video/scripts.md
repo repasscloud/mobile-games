@@ -47,4 +47,4 @@ Full-screen gameplay with big captions.
 
 ## YouTube metadata
 
-See `store/video/youtube.md`.
+See `store/images/youtube/youtube-metadata.md`.
