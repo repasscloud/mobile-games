@@ -20,7 +20,7 @@ targets: [android, ios]
 android:
   application_id: com.repasscloud.orbitguard
   release_artifacts: [aab]        # aab = Google Play; add apk for sideloading
-  # upload_cert_sha256: AB:CD:...  # `frk doctor` prints it; pin it to catch a wrong keystore
+  upload_cert_sha256: 08:F6:50:36:08:98:7A:23:6A:59:87:D8:9F:ED:CE:56:C4:9C:E1:E5:2D:08:17:3D:2F:AC:21:A3:9A:6F:5F:2B  # `frk doctor` prints it; pin it to catch a wrong keystore
   # flavor: production            # only if the app has Android product flavors
   # entrypoint: lib/main.dart
   # build_args: []
