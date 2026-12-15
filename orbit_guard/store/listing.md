@@ -29,8 +29,8 @@ Xcode or Gradle by hand.
 | | Shown to players | Internal build number |
 | --- | --- | --- |
 | **App Store (iOS)** | Version `1.0.0` (`CFBundleShortVersionString`): type this into the version field in App Store Connect | Build `1` (`CFBundleVersion`): comes with the upload; you pick it under Build |
-| **Google Play (Android)** | Version name `1.0.0` | Version code `1` |
-| **Play Console release name** | `1.0.0 (1)` (Play suggests this from the bundle) | |
+| **Google Play (Android)** | Version name `1.0.0` | Version code `2` (frk raised the build after iOS used 1) |
+| **Play Console release name** | `1.0.0 (2)` (Play suggests this from the bundle) | |
 
 Rules when you upload again:
 
@@ -49,9 +49,17 @@ Rules when you upload again:
 Build commands:
 
 ```sh
-flutter build ipa              # iOS: build/ios/ipa/*.ipa, upload with Transporter
-flutter build appbundle        # Android: build/app/outputs/bundle/release/app-release.aab
+flutter build ipa                 # iOS: build/ios/ipa/*.ipa, upload with Transporter
+frk release v1.0.0 android        # Android: signed AAB in dist/, verified and tagged
 ```
+
+For Android, never upload a bundle from a plain `flutter build appbundle`: it is
+signed with the debug key, and Play rejects it. Only `frk release` signs with
+the upload key (`~/.config/flutter-release/orbit-guard/android-signing.env`,
+created once by `frk keys init android`; back up the keystore and its
+passwords off this Mac). iOS 1.0.0 used build 1, so frk raises the build to
+`1.0.0+2`, and the first Play version code is **2**. That is fine: a version
+code only has to be new to Play.
 
 If `flutter build ipa` fails with `exportArchive Copy failed`, Homebrew's
 rsync is first on PATH (Xcode's export can't use it). Build with it left out:
