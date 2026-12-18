@@ -7,6 +7,7 @@ import '../core/audio.dart';
 import '../core/services.dart';
 import '../game/orbit_game.dart';
 import 'hud.dart';
+import 'name_entry.dart';
 import 'shop_screen.dart';
 import 'theme.dart';
 import 'ui_zoom.dart';
@@ -18,13 +19,20 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-enum _Overlay { none, paused, results }
+enum _Overlay { none, paused, results, nameEntry }
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late OrbitGame _game;
   _Overlay _overlay = _Overlay.none;
   int _banked = 0;
+
+  /// Stats already saved for this run; see [_record].
   bool _recorded = false;
+  int _recordedKills = 0;
+  bool _scoreSaved = false;
+
+  /// What the player chose on the results screen, run after name entry.
+  VoidCallback? _afterName;
   bool _reviving = false;
   bool _newBest = false;
   Timer? _resultsTimer;
@@ -44,6 +52,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
     _banked = 0;
     _recorded = false;
+    _recordedKills = 0;
+    _scoreSaved = false;
+    _afterName = null;
     _newBest = false;
   }
 
@@ -73,23 +84,69 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Saves this run's stats. Called at every overrun, so a run is safe even if
+  /// the app closes on the results screen; after a revive only the difference
+  /// is added.
+  void _record() {
+    final sim = _game.sim;
+    if (sim.wave == 0) return;
+    services.save.recordRun(
+      wave: sim.wave,
+      score: sim.runCoins,
+      kills: sim.kills - _recordedKills,
+      continued: _recorded,
+    );
+    _recorded = true;
+    _recordedKills = sim.kills;
+  }
+
+  void _saveScore(String name) {
+    if (_scoreSaved) return;
+    _scoreSaved = true;
+    services.save.addScore(name: name, score: _game.sim.score, wave: _game.sim.wave);
+  }
+
+  bool get _madeTop10 => !_scoreSaved && services.save.data.scores.rankFor(_game.sim.score) != null;
+
+  /// Leaving the results screen ends the run for good (no more revive), so
+  /// this is when a top 10 score asks for letters.
+  void _leaveResults(VoidCallback next) {
+    if (!_madeTop10) return next();
+    setState(() {
+      _afterName = next;
+      _overlay = _Overlay.nameEntry;
+    });
+  }
+
+  void _onNameEntered(String name) {
+    final next = _afterName;
+    if (next == null) return; // a second tap on DONE
+    _afterName = null;
+    _saveScore(name);
+    next();
+  }
+
+  /// Ends a run from the pause menu: no prompt, the last letters are used.
+  void _abandonRun() {
+    if (_game.sim.isOver) return;
+    _record();
+    _saveScore(services.save.data.lastName);
+  }
+
   void _onOverrun() {
     _bank();
     _resultsTimer?.cancel();
     _resultsTimer = Timer(const Duration(milliseconds: 1400), () {
       if (!mounted) return;
-      if (!_recorded) {
-        _recorded = true;
-        final best = services.save.data.bestWave;
-        _newBest = _game.sim.wave > best;
-        services.save.recordRun(wave: _game.sim.wave, score: _game.sim.runCoins, kills: _game.sim.kills);
-        if (!services.save.data.seenTutorial) services.save.update((d) => d.seenTutorial = true);
-      }
+      _newBest = _game.sim.wave > services.save.data.bestWave;
+      _record();
+      if (!services.save.data.seenTutorial) services.save.update((d) => d.seenTutorial = true);
       setState(() => _overlay = _Overlay.results);
     });
   }
 
   void _pause() {
+    if (_game.sim.isOver) return; // the results screen is on its way
     _game.gamePaused = true;
     _game.sim.pressUp();
     services.audio.pauseAll(true);
@@ -104,9 +161,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _restart() {
     _bank();
-    if (!_recorded && _game.sim.wave > 0) {
-      services.save.recordRun(wave: _game.sim.wave, score: _game.sim.runCoins, kills: _game.sim.kills);
-    }
+    _abandonRun();
     services.audio.pauseAll(false);
     setState(() {
       _overlay = _Overlay.none;
@@ -116,10 +171,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _quit() {
     _bank();
-    if (!_recorded && _game.sim.wave > 0) {
-      _recorded = true;
-      services.save.recordRun(wave: _game.sim.wave, score: _game.sim.runCoins, kills: _game.sim.kills);
-    }
+    _abandonRun();
     services.audio.pauseAll(false);
     Navigator.of(context).pop();
   }
@@ -130,8 +182,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final ok = await services.ads.showRewarded('emergency_shield');
     if (!mounted) return;
     setState(() => _reviving = false);
-    if (!ok) return;
-    _recorded = false;
+    if (!ok || _overlay != _Overlay.results) return; // the player moved on
     _game.revive();
     setState(() => _overlay = _Overlay.none);
   }
@@ -165,12 +216,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               onPointerCancel: (_) => _game.pressUp(),
               child: GameWidget(key: ObjectKey(_game), game: _game),
             ),
-            if (_overlay != _Overlay.results) Hud(game: _game, onPause: _pause),
+            if (_overlay == _Overlay.none || _overlay == _Overlay.paused) Hud(game: _game, onPause: _pause),
             if (_overlay == _Overlay.paused)
               _PauseOverlay(onResume: _resume, onRestart: _restart, onQuit: _quit),
             if (_overlay == _Overlay.results)
               _ResultsOverlay(
                 wave: _game.sim.wave,
+                score: _game.sim.score,
+                top10: _madeTop10,
                 kills: _game.sim.kills,
                 coins: _game.sim.runCoins,
                 perfectWaves: _game.sim.perfectWaves,
@@ -178,9 +231,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 canRevive: !_game.sim.reviveUsed,
                 reviving: _reviving,
                 onRevive: _revive,
-                onAgain: _restart,
-                onShop: _openShop,
-                onMenu: _quit,
+                onAgain: () => _leaveResults(_restart),
+                onShop: () => _leaveResults(_openShop),
+                onMenu: () => _leaveResults(_quit),
+              ),
+            if (_overlay == _Overlay.nameEntry)
+              _Dim(
+                child: NameEntry(
+                  initial: services.save.data.lastName,
+                  score: _game.sim.score,
+                  rank: services.save.data.scores.rankFor(_game.sim.score) ?? 0,
+                  onDone: _onNameEntered,
+                ),
               ),
           ],
         ),
@@ -281,6 +343,8 @@ class _PauseOverlayState extends State<_PauseOverlay> {
 class _ResultsOverlay extends StatelessWidget {
   const _ResultsOverlay({
     required this.wave,
+    required this.score,
+    required this.top10,
     required this.kills,
     required this.coins,
     required this.perfectWaves,
@@ -294,6 +358,8 @@ class _ResultsOverlay extends StatelessWidget {
   });
 
   final int wave;
+  final int score;
+  final bool top10;
   final int kills;
   final int coins;
   final int perfectWaves;
@@ -330,10 +396,18 @@ class _ResultsOverlay extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Palette.yellow, letterSpacing: 2)),
             ),
+          if (top10)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text('TOP 10 SCORE!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Palette.teal, letterSpacing: 2)),
+            ),
           const SizedBox(height: 18),
           Panel(
             child: Column(
               children: [
+                _stat('Score', formatCoins(score)),
                 _stat('Wave reached', '$wave', sub: 'Best ${d.bestWave}'),
                 _stat('Enemies destroyed', '$kills'),
                 _stat('Perfect waves', '$perfectWaves'),

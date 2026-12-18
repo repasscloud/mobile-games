@@ -111,6 +111,9 @@ class Sim {
 
   // Results.
   int runCoins = 0;
+
+  /// Top 10 points: like [runCoins], but without the Coin multiplier upgrade.
+  int score = 0;
   int kills = 0;
   bool reviveUsed = false;
   double time = 0;
@@ -379,9 +382,13 @@ class Sim {
     }
   }
 
-  int coinValue(EnemyType t) {
+  int coinValue(EnemyType t) => _killValue(t, multiplier);
+
+  int scoreValue(EnemyType t) => _killValue(t, 1.0 + perfectBonus);
+
+  int _killValue(EnemyType t, double mult) {
     final base = enemyStats[t]!.coins * (1 + 0.06 * (wave - 1));
-    return math.max(1, (base * multiplier).round());
+    return math.max(1, (base * mult).round());
   }
 
   void _kill(Enemy e, {bool award = true}) {
@@ -391,6 +398,7 @@ class Sim {
       kills++;
       coins = coinValue(e.type);
       runCoins += coins;
+      score += scoreValue(e.type);
     }
     events.add(SimEvent(
       e.type == EnemyType.boss ? SimEventType.bossKill : SimEventType.kill,

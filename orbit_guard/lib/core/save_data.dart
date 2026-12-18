@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'codes.dart';
+import 'high_scores.dart';
 import 'skins.dart';
 import 'upgrades.dart';
 
@@ -25,7 +27,12 @@ class SaveData {
     this.music = true,
     this.haptics = true,
     this.seenTutorial = false,
+    HighScores? scores,
+    this.lastName = HighScores.defaultName,
+    Set<String>? usedCodes,
   })  : levels = levels ?? {},
+        scores = scores ?? HighScores(),
+        usedCodes = usedCodes ?? {},
         owned = owned ?? {'planet:terra', 'satellite:teal', 'bullet:white'};
 
   int coins;
@@ -44,6 +51,14 @@ class SaveData {
   bool music;
   bool haptics;
   bool seenTutorial;
+
+  final HighScores scores;
+
+  /// The letters last entered on the top 10.
+  String lastName;
+
+  /// Hashes of the cheat codes already used on this device.
+  final Set<String> usedCodes;
 
   int level(UpgradeId id) => levels[id] ?? 0;
 
@@ -65,6 +80,9 @@ class SaveData {
         'music': music,
         'haptics': haptics,
         'seenTutorial': seenTutorial,
+        'scores': scores.toJson(),
+        'lastName': lastName,
+        'usedCodes': usedCodes.toList()..sort(),
       };
 
   factory SaveData.fromJson(Map<String, dynamic> j) {
@@ -84,6 +102,9 @@ class SaveData {
       return v is T ? v : fallback;
     }
 
+    final name = get('lastName', HighScores.defaultName);
+    final rawCodes = j['usedCodes'];
+
     return SaveData(
       coins: get('coins', 0),
       levels: lv,
@@ -99,6 +120,9 @@ class SaveData {
       music: get('music', true),
       haptics: get('haptics', true),
       seenTutorial: get('seenTutorial', false),
+      scores: HighScores.fromJson(j['scores']),
+      lastName: HighScores.validName(name) ? name : HighScores.defaultName,
+      usedCodes: rawCodes is List ? rawCodes.whereType<String>().toSet() : null,
     );
   }
 }
@@ -162,6 +186,7 @@ class SaveService extends ChangeNotifier {
   /// Buys (if needed and affordable) and equips a skin.
   bool buyOrEquip(SkinKind kind, String id, int cost) {
     if (!owns(kind, id)) {
+      if (isCodeOnly(kind, id)) return false;
       if (data.coins < cost) return false;
       data.coins -= cost;
       data.owned.add('${kind.name}:$id');
@@ -178,12 +203,41 @@ class SaveService extends ChangeNotifier {
     return true;
   }
 
-  void recordRun({required int wave, required int score, required int kills}) {
-    data.runs++;
+  /// Records a run's stats. A revived run is recorded again when it ends for
+  /// good: pass [continued] and only the kills made since, so it counts once.
+  void recordRun({required int wave, required int score, required int kills, bool continued = false}) {
+    if (!continued) data.runs++;
     data.totalKills += kills;
     if (wave > data.bestWave) data.bestWave = wave;
     if (score > data.bestScore) data.bestScore = score;
     save();
+  }
+
+  /// Puts a finished run on the top 10 and remembers the letters used.
+  /// Returns false if the score misses the board.
+  bool addScore({required String name, required int score, required int wave, DateTime? date}) {
+    if (!data.scores.add(ScoreEntry(name: name, score: score, wave: wave, date: date ?? DateTime.now()))) {
+      return false;
+    }
+    data.lastName = name;
+    save();
+    return true;
+  }
+
+  /// Uses a cheat code. Each one works once per device.
+  CodeResult redeemCode(String code, {Map<String, CodeReward> rewards = codeRewards}) {
+    final hash = hashCodeWord(code);
+    final reward = rewards[hash];
+    if (reward == null) return const CodeInvalid();
+    if (!data.usedCodes.add(hash)) return const CodeAlreadyUsed();
+    switch (reward) {
+      case CoinReward(:final coins):
+        data.coins += coins;
+      case SkinReward(:final kind, :final id):
+        data.owned.add('${kind.name}:$id');
+    }
+    save();
+    return CodeAccepted(reward);
   }
 
   void update(void Function(SaveData d) change) {
@@ -191,8 +245,22 @@ class SaveService extends ChangeNotifier {
     save();
   }
 
+  /// Wipes progress. Used codes stay used, so skins they unlocked are kept:
+  /// the player could never earn them again.
   void reset() {
-    data = SaveData(sfx: data.sfx, music: data.music, haptics: data.haptics, seenTutorial: true);
+    final fresh = SaveData(
+      sfx: data.sfx,
+      music: data.music,
+      haptics: data.haptics,
+      seenTutorial: true,
+      lastName: data.lastName,
+      usedCodes: data.usedCodes,
+    );
+    for (final kind in SkinKind.values) {
+      fresh.owned.addAll(data.owned.where(
+          (o) => o.startsWith('${kind.name}:') && isCodeOnly(kind, o.substring(kind.name.length + 1))));
+    }
+    data = fresh;
     save();
   }
 }
