@@ -108,6 +108,7 @@ class _SkinsScreenState extends State<SkinsScreen> with SingleTickerProviderStat
                         name: name,
                         cost: cost,
                         owned: owned,
+                        codeOnly: isCodeOnly(_tab, id),
                         equipped: equipped,
                         affordable: d.coins >= cost,
                         onTap: () => _select(_tab, id, cost),
@@ -162,6 +163,7 @@ class _SkinCard extends StatelessWidget {
     required this.name,
     required this.cost,
     required this.owned,
+    required this.codeOnly,
     required this.equipped,
     required this.affordable,
     required this.onTap,
@@ -171,6 +173,7 @@ class _SkinCard extends StatelessWidget {
   final String name;
   final int cost;
   final bool owned;
+  final bool codeOnly;
   final bool equipped;
   final bool affordable;
   final VoidCallback onTap;
@@ -198,6 +201,8 @@ class _SkinCard extends StatelessWidget {
                   ? const Center(child: Text('EQUIPPED', style: TextStyle(color: Palette.yellow, fontWeight: FontWeight.w900, letterSpacing: 1.5)))
                   : owned
                       ? const Center(child: Text('Tap to equip', style: TextStyle(color: Palette.textDim, fontWeight: FontWeight.w600)))
+                      : codeOnly
+                      ? const Center(child: Text('Needs a code', style: TextStyle(color: Palette.textDim, fontWeight: FontWeight.w600)))
                       : Container(
                           decoration: BoxDecoration(
                             color: affordable ? Palette.yellow : Palette.panelHi,

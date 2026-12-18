@@ -15,6 +15,7 @@ class PlanetSkin {
     required this.land,
     required this.glow,
     this.style = PlanetStyle.continents,
+    this.codeOnly = false,
   });
   final String id;
   final String name;
@@ -24,6 +25,9 @@ class PlanetSkin {
   final Color land;
   final Color glow;
   final PlanetStyle style;
+
+  /// Unlocked by a cheat code, never sold.
+  final bool codeOnly;
 }
 
 enum PlanetStyle { continents, bands, craters, cracks }
@@ -35,12 +39,16 @@ class ColorSkin {
     required this.cost,
     required this.color,
     required this.accent,
+    this.codeOnly = false,
   });
   final String id;
   final String name;
   final int cost;
   final Color color;
   final Color accent;
+
+  /// Unlocked by a cheat code, never sold.
+  final bool codeOnly;
 }
 
 const planetSkins = <PlanetSkin>[
@@ -92,6 +100,17 @@ const planetSkins = <PlanetSkin>[
     glow: Color(0xFFFF6A2E),
     style: PlanetStyle.cracks,
   ),
+  PlanetSkin(
+    id: 'aurora',
+    name: 'Aurora',
+    cost: 0,
+    ocean: Color(0xFF1FA88A),
+    oceanDark: Color(0xFF123A5C),
+    land: Color(0xFF9CFFCB),
+    glow: Color(0xFF5CFFC4),
+    style: PlanetStyle.bands,
+    codeOnly: true,
+  ),
 ];
 
 const satelliteSkins = <ColorSkin>[
@@ -99,6 +118,7 @@ const satelliteSkins = <ColorSkin>[
   ColorSkin(id: 'gold', name: 'Gold', cost: 400, color: Color(0xFFFFD23F), accent: Color(0xFFB08A2E)),
   ColorSkin(id: 'rose', name: 'Rose', cost: 800, color: Color(0xFFFF6FA5), accent: Color(0xFF9A5C8F)),
   ColorSkin(id: 'lime', name: 'Lime', cost: 1500, color: Color(0xFFA6F25A), accent: Color(0xFF5E8F55)),
+  ColorSkin(id: 'phantom', name: 'Phantom', cost: 0, color: Color(0xFFE8E4FF), accent: Color(0xFF6B4BD8), codeOnly: true),
 ];
 
 const bulletSkins = <ColorSkin>[
@@ -114,3 +134,17 @@ ColorSkin satelliteSkin(String id) =>
     satelliteSkins.firstWhere((s) => s.id == id, orElse: () => satelliteSkins.first);
 ColorSkin bulletSkin(String id) =>
     bulletSkins.firstWhere((s) => s.id == id, orElse: () => bulletSkins.first);
+
+/// Whether a skin can only come from a cheat code.
+bool isCodeOnly(SkinKind kind, String id) => switch (kind) {
+      SkinKind.planet => planetSkins.any((s) => s.id == id && s.codeOnly),
+      SkinKind.satellite => satelliteSkins.any((s) => s.id == id && s.codeOnly),
+      SkinKind.bullet => bulletSkins.any((s) => s.id == id && s.codeOnly),
+    };
+
+/// Display name of any skin.
+String skinName(SkinKind kind, String id) => switch (kind) {
+      SkinKind.planet => planetSkin(id).name,
+      SkinKind.satellite => satelliteSkin(id).name,
+      SkinKind.bullet => bulletSkin(id).name,
+    };

@@ -275,6 +275,10 @@ One planet. One mission. Protect it at all costs.
 - **Review notes:** "Single-tap arcade game. Tap anywhere during play to
   reverse orbit direction. No account, no network features, no ads. The
   'Emergency Shield' revive on the results screen is free in this version."
+  - From the first version with cheat codes, also say where they are entered
+    (Settings → Enter code), that they only give free in-game coins and
+    cosmetic skins, and list every code. Paste the codes in App Store Connect
+    only; never commit them here.
 - **Copyright:** `2026 RePass Cloud Pty Ltd` (App Store Connect adds the ©)
 - **Category:** Games. Subcategories: Action, Casual.
 

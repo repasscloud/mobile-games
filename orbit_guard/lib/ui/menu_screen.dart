@@ -6,6 +6,7 @@ import '../core/showcase.dart';
 import '../core/upgrades.dart';
 import '../game/orbit_game.dart';
 import 'game_screen.dart';
+import 'scores_screen.dart';
 import 'settings_screen.dart';
 import 'shop_screen.dart';
 import 'skins_screen.dart';
@@ -34,6 +35,7 @@ class _MenuScreenState extends State<MenuScreen> {
         'shop' => const ShopScreen(),
         'skins' => const SkinsScreen(),
         'settings' => const SettingsScreen(),
+        'scores' => const ScoresScreen(),
         _ => null,
       };
       if (page != null) WidgetsBinding.instance.addPostFrameCallback((_) => _go(page));
@@ -120,7 +122,12 @@ class _MenuScreenState extends State<MenuScreen> {
             child: CoinLabel(d.coins),
           ),
           const Spacer(),
-          if (!_cogInStrip) _cog(),
+          RoundIconButton(
+            icon: Icons.emoji_events_rounded,
+            tooltip: 'Top 10',
+            onTap: () => _go(const ScoresScreen()),
+          ),
+          if (!_cogInStrip) ...[const SizedBox(width: 10), _cog()],
         ],
       ),
     );

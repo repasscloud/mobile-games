@@ -8,6 +8,7 @@ import '../core/links.dart';
 import '../core/services.dart';
 import '../game/render/painter.dart';
 import '../game/sim/enemy.dart';
+import 'code_dialog.dart';
 import 'theme.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -23,7 +24,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reset progress?', style: TextStyle(fontWeight: FontWeight.w900)),
-        content: const Text('This deletes your coins, upgrades, skins and best wave. It cannot be undone.'),
+        content: const Text('This deletes your coins, upgrades, bought skins, best wave and top 10. Used codes stay used, and skins from codes are kept. It cannot be undone.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           TextButton(
@@ -77,6 +78,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () => Navigator.of(context).push(fadeRoute(const HowToPlayScreen())),
               ),
               const SizedBox(height: 16),
+              GameButton(
+                label: 'ENTER CODE',
+                icon: Icons.password_rounded,
+                color: Palette.purple,
+                onTap: () => showDialog<void>(context: context, builder: (_) => const CodeDialog()),
+              ),
+              const SizedBox(height: 16),
               Panel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,7 +117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Orbit Guard 1.0.0 · © RePass Cloud Pty Ltd\nArt and sound made in code.',
+                'Orbit Guard 1.1.0 · © RePass Cloud Pty Ltd\nArt and sound made in code.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Palette.textDim, height: 1.5),
               ),
